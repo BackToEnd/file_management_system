@@ -2,17 +2,19 @@ package com.backtoend.file_management_system.tree;
 
 import com.backtoend.file_management_system.controller.OverviewController;
 import com.backtoend.file_management_system.logging.AppLogger;
+import com.backtoend.file_management_system.util.IExecutorService;
 import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
 
 import java.text.MessageFormat;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 // TODO: I am moving away from an "active task" mechanic. OverviewController itself should track what items can currently
 //  be updated and only allow updates on items that are not currently scheduled or updating
-public class TreeOperationScheduler {
+public class TreeOperationScheduler implements IExecutorService {
     private final AppLogger logger = AppLogger.getLogger(TreeOperationScheduler.class);
     private final int MAX_OPERATION_COUNT;
     private final ArrayList<TreeOperation> queue;
@@ -32,9 +34,22 @@ public class TreeOperationScheduler {
         this.pool = Executors.newFixedThreadPool(threadCount);
     }
 
-    public void requestOperation(TreeOperation.OperationRequest request, TreeOperation.ITreeOperationCallback<?> callback) {
+    @Override
+    public boolean awaitTermination() {
+        try {
+            boolean terminated = this.pool.awaitTermination(10, TimeUnit.SECONDS);
+            logger.debug("Operation executor status: " + terminated);
+            return terminated;
+        } catch (InterruptedException e) {
+            logger.error("Unable to shut down executor service:", e);
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    public void requestOperation(TreeOperation.OperationRequest request) {
         logger.info("Received new operation request on item with ID " + request.affectedItem().getItem().id());
-        TreeOperation candidate = TreeOperation.create(request, callback);
+        TreeOperation candidate = TreeOperation.create(request);
         boolean resolvedDirectly = resolveDirectAscendants(candidate);
         boolean resolvedRecursively = resolvedDirectly || resolveRecursiveAscendants(candidate);
         if (resolvedDirectly || resolvedRecursively) {

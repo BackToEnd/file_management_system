@@ -47,7 +47,7 @@ public class DatabaseSelect {
         }
     }
 
-    public static ArrayList<ItemRow> getChildrenOf(int parentId, Connection conn) throws SQLException {
+    public static ArrayList<IItemInformation> getChildrenOf(int parentId, Connection conn) throws SQLException {
         String query = """
                 SELECT *, CASE
                 WHEN id IN (
@@ -59,14 +59,15 @@ public class DatabaseSelect {
                 FROM item
                 WHERE parent = ?;
                 """;
-        ArrayList<ItemRow> list = new ArrayList<>();
+        ArrayList<IItemInformation> list = new ArrayList<>();
         logger.debug("Fetching children of item with ID: " + parentId);
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setInt(1, parentId);
             ResultSet result = stmt.executeQuery();
-            logger.debug("Result set obtained");
             while (result.next()) {
-                list.add(getItemRow(result));
+                ItemRow item = getItemRow(result);
+                ScanLocation scan = getScanLocationOf(item, conn);
+                list.add((scan != null) ? scan : item);
             }
             return list;
         }
@@ -132,6 +133,27 @@ public class DatabaseSelect {
                 return ItemRow.create(item, id, parent);
             }
             return null;
+        }
+    }
+
+    public static IItemInformation getAllInfo(int id, Connection conn) throws SQLException {
+        String itemRowQuery = """
+                SELECT *, CASE
+                WHEN id IN (
+                    SELECT DISTINCT parent
+                    FROM item
+                ) THEN 1
+                ELSE 0
+                END AS has_children
+                FROM item
+                WHERE id = ?;
+                """;
+        try (PreparedStatement stmt = conn.prepareStatement(itemRowQuery)) {
+            stmt.setInt(1, id);
+            ResultSet result = stmt.executeQuery();
+            ItemRow itemRow = getItemRow(result);
+            ScanLocation scanLocation = getScanLocationOf(itemRow, conn);
+            return (scanLocation != null) ? scanLocation : itemRow;
         }
     }
 

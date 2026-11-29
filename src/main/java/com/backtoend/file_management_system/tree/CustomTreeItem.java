@@ -49,12 +49,18 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void setScanLocation(ScanLocation scanLocation) {
         this.scanLocation = scanLocation;
     }
+    public IItemInformation getItemInfo() {
+        return (this.scanLocation == null) ? this.getValue() : this.scanLocation;
+    }
     // Child status
     public TreeChildrenStatus getChildrenStatus() { return this.childrenStatus; }
     public void setChildrenStatus(TreeChildrenStatus status) { this.childrenStatus = status; }
     public boolean reloadIncludesChildren() {
         return this.childrenStatus == TreeChildrenStatus.LOADING
                 || this.childrenStatus == TreeChildrenStatus.READY;
+    }
+    public boolean childrenLoaded() {
+        return this.childrenStatus == TreeChildrenStatus.READY || this.childrenStatus == TreeChildrenStatus.LOADING;
     }
     // Item status
     public TreeItemStatus getItemStatus() { return this.itemStatus; }
@@ -66,12 +72,6 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void queue() { setItemStatus(TreeItemStatus.PENDING); }
     public void ready() { setItemStatus(TreeItemStatus.READY); }
 
-    public void addChildNodes(ArrayList<IItemInformation> children) {
-        children.forEach(child -> {
-            super.getChildren().add(new CustomTreeItem(child));
-        });
-        // TODO: Mark children loaded
-    }
     public void clearChildren() {
         super.getChildren().clear();
     }

@@ -11,11 +11,12 @@ public record TreeOperation(
         Scope scope,
         Operations operation,
         UUID uuid,
-        ITreeOperationCallback<?> callback
+        ITreeOperationCallback callback
 ) {
     public record OperationRequest(
             IItemInformation affectedItem,
-            Operations operation
+            Operations operation,
+            ITreeOperationCallback callback
     ) {}
     public enum Priority {
         REBUILD (0),
@@ -50,14 +51,13 @@ public record TreeOperation(
         Operations(int priority) { this.priority = priority; }
         public int getPriority() { return this.priority; }
     }
-    public interface ITreeOperationCallback<T> {
-        T update(OperationResult<T> result);
+    public interface ITreeOperationCallback {
+        void update(TreeData result);
     }
 
     // === Methods === \\
     public static TreeOperation create(
-            OperationRequest request,
-            ITreeOperationCallback<?> callback
+            OperationRequest request
     ) {
         Priority priority;
         Scope scope = switch (request.operation()) {
@@ -88,7 +88,7 @@ public record TreeOperation(
         UUID uuid = UUID.randomUUID();
         return new TreeOperation(
                 request.affectedItem, priority, scope,
-                request.operation(), uuid, callback
+                request.operation(), uuid, request.callback()
         );
     }
 

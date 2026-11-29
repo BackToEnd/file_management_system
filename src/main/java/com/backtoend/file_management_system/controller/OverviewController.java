@@ -3,10 +3,13 @@ package com.backtoend.file_management_system.controller;
 import com.backtoend.file_management_system.MainApplication;
 import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
+import com.backtoend.file_management_system.model.IItemInformation;
 import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.tree.CustomTreeItem;
 import com.backtoend.file_management_system.tree.TreeData;
+import com.backtoend.file_management_system.tree.TreeOperation;
+import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.I18n;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -14,6 +17,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeTableColumn;
 import javafx.scene.control.TreeTableView;
+import com.backtoend.file_management_system.tree.TreeOperation.Operations;
+import com.backtoend.file_management_system.tree.TreeOperation.ITreeOperationCallback;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -42,6 +47,7 @@ public class OverviewController {
     private final I18n i = I18n.getInstance();
     private final HashMap<Integer, CustomTreeItem> treeItems;
     private final HashMap<Integer, UUID> affectedByOperation;
+    private final TreeOperationScheduler scheduler;
 
     @FXML
     private void initialize() {
@@ -65,8 +71,10 @@ public class OverviewController {
         this.db = MainApplication.getDbInstance();
         this.treeItems = new HashMap<>();
         this.affectedByOperation = new HashMap<>();
+        this.scheduler = new TreeOperationScheduler(this, 1);
     }
 
+    // === Build Operations === \\
     public boolean isDescendantOf(int beingProcessed, int potentialChild) {
         CustomTreeItem cursor = treeItems.get(potentialChild);
         assert cursor != null : "Child ID not registered in item tree map";
@@ -98,11 +106,6 @@ public class OverviewController {
     public void updateStateOwner(int id, UUID newStateOwner) {
         affectedByOperation.put(id, newStateOwner);
     }
-
-    public void rebuild() {
-        logger.info("Rebuilding the entire tree");
-    }
-
     public TreeData getSingleInfo(int id) {
         CustomTreeItem item = this.treeItems.get(id);
         assert item != null : "getSingleInfo was given an unknown ID";
@@ -113,7 +116,6 @@ public class OverviewController {
                 item.getValue(), item.getScanLocation(), new ArrayList<TreeData>(), item.getItemStatus(), item.getChildrenStatus()
         );
     }
-
     public TreeData getBranchInfo(int id, boolean recursive) {
         TreeData result;
         CustomTreeItem root;
@@ -138,12 +140,10 @@ public class OverviewController {
         }
         return result;
     }
-
     public void markSingleProcessing(int id, UUID responsible) {
         assert this.treeItems.get(id) != null : "Tried updating status of item with invalid ID";
         this.treeItems.get(id).process();
     }
-
     public void markAllProcessing(int id, UUID responsible, boolean recursive) {
         // TODO
         CustomTreeItem root;
@@ -162,5 +162,44 @@ public class OverviewController {
                 markAllProcessing(custom.getValue().id(), responsible, true);
             }
         }
+    }
+
+    // === Private Helper Methods === \\
+    private void nuke(TreeData data) {
+        CustomTreeItem root = new CustomTreeItem();
+        logger.info("Nuking and rebuilding base tree");
+        this.treeItems.clear();
+        data.children().forEach(item -> {
+            assert data.scanLocation() != null : "Received base tree item without scan location";
+            CustomTreeItem treeItem = new CustomTreeItem(data.scanLocation());
+            this.configureItem(treeItem);
+            root.getChildren().add(treeItem);
+        });
+        this.treeView.setRoot(root);
+    }
+
+    private void configureItem(CustomTreeItem item) {
+        item.expandedProperty().addListener(
+                (observable, wasExpanded, isExpanded) -> {
+                    if (isExpanded && !item.childrenLoaded()) {
+                        item.setChildrenStatus(CustomTreeItem.TreeChildrenStatus.LOADING);
+                        this.queueOperation(
+                                Operations.LOAD_CHILDREN, item.getValue().id(), this::loadChildrenOf
+                        );
+                    }
+                }
+        );
+    }
+
+    private void loadChildrenOf(TreeData target) {
+
+    }
+
+    private void queueOperation(Operations operation, int targetId, ITreeOperationCallback callback) {
+        CustomTreeItem treeItem = this.treeItems.get(targetId);
+        assert treeItem != null : "Operation targeting item not contained in tree item map";
+        this.scheduler.requestOperation(
+                new TreeOperation.OperationRequest(treeItem.getItemInfo(), operation, callback)
+        );
     }
 }
