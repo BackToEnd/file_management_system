@@ -37,7 +37,7 @@ public class ScanImportService {
     private ScanLocation settings;
     private ImportMode mode;
     private ArrayList<FeedbackMsg> feedback;
-    private Consumer<Integer> callback;
+    private Consumer<ScanLocation> callback;
     private CompletableFuture<Void> activeImport;
     private Window window;
 
@@ -62,7 +62,7 @@ public class ScanImportService {
         return this.activeImport;
     }
 
-    public void handleScanImport(Window window, Consumer<Integer> callback) {
+    public void handleScanImport(Window window, Consumer<ScanLocation> callback) {
         // Checking if a scan is currently in progress
         if (!acceptingImports && this.status != AvailabilityStatus.AVAILABLE) {
             String logMsg = (this.status == AvailabilityStatus.BUSY) ?
@@ -279,7 +279,7 @@ public class ScanImportService {
     private void dbBulkWrite(ArrayList<ScannedItem> list) {
         logger.info("Creating task for import mode: " + mode);
         DatabaseBulkInsert insert = new DatabaseBulkInsert();
-        Task<OperationResult<Integer>> task;
+        Task<OperationResult<ScanLocation>> task;
         switch (mode) {
             case TRANSFORM -> task = getTransformTask(list, insert);
             case RESCAN -> task = getRescanTask(list, insert);
@@ -308,7 +308,7 @@ public class ScanImportService {
             onCompletion();
         });
         task.setOnSucceeded(event -> {
-            OperationResult<Integer> result = task.getValue();
+            OperationResult<ScanLocation> result = task.getValue();
             feedback.addAll(result.msgs());
             if (result.isSuccess()) {
                 callback.accept(task.getValue().value());
@@ -335,12 +335,12 @@ public class ScanImportService {
         thread.start();
     }
 
-    private Task<OperationResult<Integer>> getNewInsertTask(
+    private Task<OperationResult<ScanLocation>> getNewInsertTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
         return new Task<>() {
             @Override
-            protected OperationResult<Integer> call() {
+            protected OperationResult<ScanLocation> call() {
                 logger.debug(
                         "Started async task",
                         "getNewInsertTask",
@@ -350,12 +350,13 @@ public class ScanImportService {
             }
         };
     }
-    private Task<OperationResult<Integer>> getTransformTask(
+    private Task<OperationResult<ScanLocation>> getTransformTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
         return new Task<>() {
             @Override
-            protected OperationResult<Integer> call() {logger.debug(
+            protected OperationResult<ScanLocation> call() {
+                logger.debug(
                     "Started async task",
                     "getTransformTask",
                     this.getClass().getName()
@@ -364,12 +365,13 @@ public class ScanImportService {
             }
         };
     }
-    private Task<OperationResult<Integer>> getRescanTask(
+    private Task<OperationResult<ScanLocation>> getRescanTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
         return new Task<>() {
             @Override
-            protected OperationResult<Integer> call() {logger.debug(
+            protected OperationResult<ScanLocation> call() {
+                logger.debug(
                     "Started async task",
                     "getRescanTask",
                     this.getClass().getName()

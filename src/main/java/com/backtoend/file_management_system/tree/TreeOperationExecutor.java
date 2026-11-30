@@ -9,13 +9,11 @@ import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.tree.CustomTreeItem.TreeItemStatus;
 
-import java.sql.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.concurrent.ExecutionException;
 import com.backtoend.file_management_system.tree.CustomTreeItem.TreeChildrenStatus;
-import javafx.scene.control.TreeItem;
+import javafx.application.Platform;
 
 public class TreeOperationExecutor implements Runnable {
     private final AppLogger logger = AppLogger.getLogger(TreeOperationExecutor.class);
@@ -23,12 +21,14 @@ public class TreeOperationExecutor implements Runnable {
     private final TreeData data;
     private final HashMap<Integer, TreeData> treeDataMap;
     private final Database db;
+    private final Runnable next;
 
-    public TreeOperationExecutor(TreeOperation operation, TreeData data) {
+    public TreeOperationExecutor(TreeOperation operation, TreeData data, Runnable next) {
         this.operation = operation;
         this.data = data;
         this.db = MainApplication.getDbInstance();
         this.treeDataMap = new HashMap<>();
+        this.next = next;
         translateTreeData(data);
     }
 
@@ -46,8 +46,9 @@ public class TreeOperationExecutor implements Runnable {
             logger.error("Something went wrong - unable to conclude operation");
         } else {
             logger.info("Successfully concluded operation; updating overview");
-            this.operation.callback().update(root);
+            Platform.runLater(() -> { this.operation.callback().update(root, operation.uuid()); });
         }
+        Platform.runLater(this.next);
     }
 
     // === Private Helper Methods === \\

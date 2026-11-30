@@ -28,4 +28,8 @@ public record ItemRow(
                 this.size, this.status.toString(), this.parentId, this.hasChildren}
         );
     }
+
+    public int unboxParentId() {
+        return (this.parentId == null) ? -1 : this.parentId;
+    }
 }

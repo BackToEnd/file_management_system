@@ -54,11 +54,18 @@ public class TreeOperationScheduler implements IExecutorService {
         boolean resolvedRecursively = resolvedDirectly || resolveRecursiveAscendants(candidate);
         if (resolvedDirectly || resolvedRecursively) {
             logger.info("Successfully merged candidate with existing operation; ignoring request");
-            return;
+        } else {
+            logger.info("Unable to merge candidate with existing operation; queuing new operation");
+            resolveAllDescendants(candidate);
+            queue(candidate);
         }
-        logger.info("Unable to merge candidate with existing operation; queuing new operation");
-        resolveAllDescendants(candidate);
-        queue(candidate);
+        if (candidate.itemId() != -1) {
+            this.overview.markPending(candidate.itemId());
+        }
+    }
+
+    public boolean isPending(int id) {
+        return this.currentlyQueued.containsKey(id);
     }
 
     // === Private Helper Methods === \\
@@ -87,9 +94,10 @@ public class TreeOperationScheduler implements IExecutorService {
         if (next != null) {
             logger.debug("Found operation to execute");
             TreeOperation process = next.operation;
-            this.overview.markAllProcessing(process.itemId(), process.uuid(), process.affectsRecursively());
+            this.overview.startProcessing(process.itemId(), process.uuid(), process.affectsRecursively());
+            this.unQueue(process.uuid());
             this.pool.submit(
-                    new TreeOperationExecutor(process, next.data)
+                    new TreeOperationExecutor(process, next.data, this::processNext)
             );
             // This fills up the worker in case multiple operations could not be initiated due to
             // processing state, causing worker threads to remain free

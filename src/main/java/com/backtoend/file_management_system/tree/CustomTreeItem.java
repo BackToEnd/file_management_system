@@ -5,7 +5,9 @@ import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
 import javafx.scene.control.TreeItem;
 
+import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class CustomTreeItem extends TreeItem<ItemRow> {
     private ScanLocation scanLocation;
@@ -72,7 +74,43 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void queue() { setItemStatus(TreeItemStatus.PENDING); }
     public void ready() { setItemStatus(TreeItemStatus.READY); }
 
-    public void clearChildren() {
-        super.getChildren().clear();
+    public void updateSelf(ItemRow newItem, ScanLocation newScan) {
+        super.setValue(newItem);
+        this.scanLocation = newScan;
+    }
+
+    public void updateStatus(boolean isPending) {
+        this.itemStatus = (isPending) ? TreeItemStatus.PENDING : TreeItemStatus.READY;
+        TreeChildrenStatus snapshot = this.childrenStatus;
+        switch (snapshot) {
+            case LEAF:
+                if (!super.getChildren().isEmpty()) {
+                    throw new IllegalStateException(MessageFormat.format(
+                            "Item with ID {0} has status LEAF, but {1} child items",
+                            this.getValue().id(), super.getChildren().size()
+                    ));
+                }
+                break;
+            case NOT_LOADED:
+                if (!super.getChildren().isEmpty()) {
+                    throw new IllegalStateException(MessageFormat.format(
+                            "Item with ID {0} has status LEAF, but {1} child items",
+                            this.getValue().id(), super.getChildren().size()
+                    ));
+                }
+                super.getChildren().add(new CustomTreeItem());
+                break;
+            case LOADING:
+                this.childrenStatus = TreeChildrenStatus.READY;
+                break;
+        }
+    }
+
+    public HashSet<Integer> getChildrenIds() {
+        HashSet<Integer> result = new HashSet<>();
+        super.getChildren().forEach(child -> {
+            result.add(child.getValue().id());
+        });
+        return result;
     }
 }

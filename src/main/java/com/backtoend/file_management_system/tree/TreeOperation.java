@@ -52,7 +52,7 @@ public record TreeOperation(
         public int getPriority() { return this.priority; }
     }
     public interface ITreeOperationCallback {
-        void update(TreeData result);
+        void update(TreeData result, UUID responsible);
     }
 
     // === Methods === \\

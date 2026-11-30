@@ -4,6 +4,7 @@ import com.backtoend.file_management_system.MainApplication;
 import com.backtoend.file_management_system.error_handling.FeedbackMsg;
 import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
+import com.backtoend.file_management_system.model.IItemInformation;
 import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.model.ScannedItem;
@@ -27,7 +28,7 @@ public class DatabaseBulkInsert {
         this.db = MainApplication.getDbInstance();
     }
 
-    public OperationResult<Integer> insertNewSet(
+    public OperationResult<ScanLocation> insertNewSet(
             ScannedItem parent, ScanLocation settings, ArrayList<ScannedItem> list
     ) {
         logger.info("Beginning asynchronously inserting new set");
@@ -88,7 +89,9 @@ public class DatabaseBulkInsert {
             feedback.add(FeedbackMsg.create(
                     "database.insert.bulk.transaction.success"
             ));
-            return OperationResult.success(obtainedId, feedback);
+            IItemInformation result = db.read(conn -> DatabaseSelect.getAllInfo(obtainedId, conn)).get();
+            assert result instanceof ScanLocation : "Newly inserted item does not exist as scan location";
+            return OperationResult.success((ScanLocation) result, feedback);
         } catch (InterruptedException e) {
             logger.error("Write task was interrupted:", e);
             feedback.add(FeedbackMsg.create("database.insert.bulk.children.interrupted"));
@@ -101,7 +104,7 @@ public class DatabaseBulkInsert {
         }
     }
 
-    public OperationResult<Integer> transformItem(
+    public OperationResult<ScanLocation> transformItem(
             ItemRow parent, ScanLocation settings, ArrayList<ScannedItem> list
     ) {
         HashMap<String, Integer> descendants;
@@ -140,7 +143,7 @@ public class DatabaseBulkInsert {
             feedback.add(FeedbackMsg.create(
                     "database.insert.bulk.transaction.success"
             ));
-            return OperationResult.success(parent.id(), feedback);
+            return OperationResult.success(settings.mergeItemRow(parent), feedback);
         } catch (InterruptedException e) {
             feedback.add(FeedbackMsg.create("database.insert.bulk.children.interrupted"));
             Thread.currentThread().interrupt();
@@ -151,7 +154,7 @@ public class DatabaseBulkInsert {
         }
     }
 
-    public OperationResult<Integer> rescanPath(
+    public OperationResult<ScanLocation> rescanPath(
             ScanLocation parent, ArrayList<ScannedItem> list
     ) {
         HashMap<String, Integer> potentialDescendants;
@@ -187,7 +190,7 @@ public class DatabaseBulkInsert {
                 ));
                 return null;
             }).get();
-            return OperationResult.success(parent.item().id(), feedback);
+            return OperationResult.success(parent, feedback);
         } catch (InterruptedException e) {
             feedback.add(FeedbackMsg.create("database.insert.bulk.children.interrupted"));
             Thread.currentThread().interrupt();

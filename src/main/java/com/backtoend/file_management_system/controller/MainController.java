@@ -4,6 +4,7 @@ import com.backtoend.file_management_system.MainApplication;
 import com.backtoend.file_management_system.error_handling.ErrorHandler;
 import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
+import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.service.ScanImportService;
 import com.backtoend.file_management_system.util.I18n;
 import javafx.application.Platform;
@@ -53,7 +54,7 @@ public class MainController {
         // Initialization things
         try {
             MainApplication.getDbInstance()
-                    .initialize(this::handleOperationResult);
+                    .initialize(this::databaseInitialized);
         } catch (SQLException e) {
             logger.error("Encountered a problem during initialization:", e);
         } catch (IOException e) {
@@ -81,8 +82,9 @@ public class MainController {
         scanImport.handleScanImport(window, this::updateAfterImport);
     }
 
-    private void updateAfterImport(Integer id) {
-        logger.info("Updating overview tree with ID: " + id);
+    private void updateAfterImport(ScanLocation scanLocation) {
+        logger.info("Updating overview tree with ID: " + scanLocation.getItem().id());
+        this.overviewController.updateAfterScanImport(scanLocation);
     }
     // TODO: Make sure this method works with any ongoing background processes
     /// Shut down the application
@@ -128,7 +130,7 @@ public class MainController {
     /// Deals with an `OperationResult` obtained from a process.\
     /// If the operation status is `FAILED`, the error is treated as fatal and the application is terminated.
     /// @param result `OperationResult` to be handled
-    private void handleOperationResult(OperationResult<?> result) {
+    private void databaseInitialized(OperationResult<?> result) {
         logger.result(
                 result,
                 "handleOperationResult",
@@ -138,6 +140,8 @@ public class MainController {
             errors.showOperationResult(
                     killBtn.getScene().getWindow(), result
             );
+        } else if (result.isSuccess()) {
+            this.overviewController.enableOverview();
         }
     }
 
