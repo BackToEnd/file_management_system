@@ -33,6 +33,7 @@ public class MainController {
     private final I18n i = I18n.getInstance();
     /// `ScanImportService` instance
     private final ScanImportService scanImport;
+    private static OverviewController staticOverview;
 
     // region FXML elements
     /// {@link OverviewController} instance
@@ -70,6 +71,7 @@ public class MainController {
         browseBtn.textProperty().bind(i.bind("main.buttons.browse"));
         killBtn.textProperty().bind(i.bind("main.buttons.kill"));
         errorBtn.textProperty().bind(i.bind("main.buttons.error"));
+        MainController.staticOverview = this.overviewController;
     }
 
     // TODO: Link scan-import process in Javadoc comment
@@ -158,17 +160,20 @@ public class MainController {
                 logger.debug(
                         "Awaiting all executor service shutdowns on background thread"
                 );
+                MainController.staticOverview.scheduler().awaitTermination();
                 boolean canShutDown = false;
+                boolean dbShutDown = false;
                 int preventSoftlock = 0;
                 while (!canShutDown && preventSoftlock < PREVENT_SOFTLOCK) {
                     logger.trace(
                             "Shut-down attempt: " + preventSoftlock
                     );
                     canShutDown = MainApplication.getDbInstance().awaitTermination();
+                    logger.debug("Database shut down: " + dbShutDown);
                     if (preventSoftlock == (PREVENT_SOFTLOCK / 2)) {
                         logger.warning(MessageFormat.format(
                                 "Shut-down has been attempted {0} times; half as many times as is allowed",
-                                new Object[] { preventSoftlock }
+                                preventSoftlock
                                 )
                         );
                     }

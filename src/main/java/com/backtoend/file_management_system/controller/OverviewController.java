@@ -77,6 +77,10 @@ public class OverviewController {
         this.isFrozen = false;
     }
 
+    public TreeOperationScheduler scheduler() {
+        return this.scheduler;
+    }
+
     // === Build Operations === \\
     public boolean isDescendantOf(int beingProcessed, int potentialChild) {
         CustomTreeItem cursor = treeItems.get(potentialChild);
@@ -136,12 +140,14 @@ public class OverviewController {
         }
         assert root != null : "Unable to fetch root item";
         for (TreeItem<ItemRow> child : root.getChildren()) {
-            int childId = child.getValue().id();
-            TreeData childData = (recursive) ? getBranchInfo(childId, true) : getSingleInfo(childId);
-            if (childData == null) {
-                return null;
+            if (child.getValue() != null) {
+                int childId = child.getValue().id();
+                TreeData childData = (recursive) ? getBranchInfo(childId, true) : getSingleInfo(childId);
+                if (childData == null) {
+                    return null;
+                }
+                result.children().add(childData);
             }
-            result.children().add(childData);
         }
         return result;
     }
@@ -162,10 +168,12 @@ public class OverviewController {
     public void markAllProcessing(CustomTreeItem root, UUID responsible, boolean recursive) {
         for (TreeItem<ItemRow> child : root.getChildren()) {
             assert child instanceof CustomTreeItem : "Child somehow is not an instance of CustomTreeItem";
-            CustomTreeItem custom = (CustomTreeItem) child;
-            this.updateStateOwner(custom.getValue().id(), responsible);
-            if (recursive) {
-                markAllProcessing(custom, responsible, true);
+            if (child.getValue() != null) {
+                CustomTreeItem custom = (CustomTreeItem) child;
+                this.updateStateOwner(custom.getValue().id(), responsible);
+                if (recursive) {
+                    markAllProcessing(custom, responsible, true);
+                }
             }
         }
     }
@@ -181,8 +189,8 @@ public class OverviewController {
         int parentId = (newDirectory.item().parentId() != null) ? newDirectory.item().parentId() : -1;
         Operations operation = Operations.REBUILD_BRANCH;
         int target;
-        if (this.treeItems.get(itemId) != null) {
-            logger.debug(MessageFormat.format("Item {0} found in tree map", itemId));
+        if (this.treeItems.get(itemId) != null || parentId == -1) {
+            logger.debug(MessageFormat.format("Item {0} found in tree map, or is base item", itemId));
             target = itemId;
         } else if (this.treeItems.get(parentId) != null) {
             logger.debug(MessageFormat.format("Parent of item {0} (ID {1}) found in tree map", itemId, parentId));
@@ -191,12 +199,12 @@ public class OverviewController {
             logger.debug(MessageFormat.format("Neither item (ID {0}) nor parent (ID {1}) found in tree map", itemId, parentId));
             return;
         }
-        this.queueOperation(operation, target, this::reloadBranch);
+        this.queueOperation(operation, target, this::initBuildProcess);
     }
 
     public void enableOverview() {
         logger.debug("Attempting to load base overview");
-        this.queueOperation(Operations.NUKE, -1, this::buildBaseTree);
+        this.queueOperation(Operations.NUKE, -1, this::nukeTree);
     }
 
     // === Private Helper Methods === \\
@@ -207,7 +215,7 @@ public class OverviewController {
                     if (isExpanded && !item.childrenLoaded()) {
                         item.setChildrenStatus(CustomTreeItem.TreeChildrenStatus.LOADING);
                         this.queueOperation(
-                                Operations.LOAD_CHILDREN, item.getValue().id(), this::loadChildrenOf
+                                Operations.LOAD_CHILDREN, item.getValue().id(), this::initBuildProcess
                         );
                     }
                 }
@@ -227,93 +235,87 @@ public class OverviewController {
         );
     }
 
-    private CustomTreeItem updateAndTraverse(TreeData data, UUID responsible) {
+    private void updateAndTraverse(TreeData data, UUID responsible) {
         assert data.item() != null : "Tried to update root element";
         CustomTreeItem root = this.treeItems.get(data.item().id());
         assert root != null : "Unable to fetch tree item";
         this.confirmParent(root);
         if (this.affectedByOperation.get(data.item().id()) == responsible) {
-            root.updateSelf(data.item(), data.scanLocation());
+            logger.debug("Item " + data.item().id() + " affected by this operation | Found children: " + data.children().size());
+            root.updateSelf(data.item(), data.scanLocation(), this.scheduler.isPending(data.item().id()));
             this.affectedByOperation.remove(data.item().id());
+            HashSet<Integer> seenIds = new HashSet<>();
+            HashSet<Integer> displayedChildren = root.getChildrenIds();
+            data.children().forEach(child -> {
+                int childId = child.item().id();
+                seenIds.add(childId);
+                if (this.treeItems.containsKey(childId)) {
+                    this.updateAndTraverse(child, responsible);
+                } else {
+                    this.createAndTraverse(child, responsible);
+                }
+            });
+            displayedChildren.removeAll(seenIds);
+            displayedChildren.forEach(id -> {
+                CustomTreeItem treeItem = this.treeItems.get(id);
+                treeItem.getParent().getChildren().remove(treeItem);
+                this.treeItems.remove(id);
+                this.affectedByOperation.remove(id);
+            });
         }
     }
 
-    private CustomTreeItem createAndTraverse(TreeData data, UUID responsible) {
+    private void createAndTraverse(TreeData data, UUID responsible) {
         assert data.item() != null : "Tried to create root element";
         IItemInformation itemInfo = (data.scanLocation() != null) ? data.scanLocation() : data.item();
         CustomTreeItem root = new CustomTreeItem(itemInfo);
         this.confirmParent(root);
         this.configureItem(root);
         data.children().forEach(child -> {
-            CustomTreeItem childTreeItem = (this.treeItems.containsKey(child.item().id())) ?
-                    updateAndTraverse(child, responsible) : createAndTraverse(child, responsible);
+            if (this.treeItems.containsKey(child.item().id())) {
+                this.updateAndTraverse(child, responsible);
+            } else {
+                this.createAndTraverse(child, responsible);
+            }
         });
-        return root;
     }
 
     private void confirmParent(CustomTreeItem item) {
+        logger.debug("Confirming parent of item " + item.getValue().display());
         CustomTreeItem currentParent = (CustomTreeItem) item.getParent();
         CustomTreeItem parent = (item.getValue().parentId() == null) ?
-                (CustomTreeItem) this.treeView.getRoot() : this.treeItems.get(item.getValue().id());
+                (CustomTreeItem) this.treeView.getRoot() : this.treeItems.get(item.getValue().parentId());
         assert parent != null : "Unable to get parent item";
-        if (!currentParent.equals(parent)) {
-            currentParent.getChildren().remove(item);
+        if (!parent.equals(currentParent)) {
+            logger.debug("Item has an invalid parent item; adding child to parent with ID "
+            + ((parent.getValue() == null) ? -1 : parent.getValue().id()));
+            logger.trace("Parent item: " + ((parent.getValue() == null) ? "NULL" : parent.getValue().display()));
+            if (currentParent != null) {
+                currentParent.getChildren().remove(item);
+            }
             parent.getChildren().add(item);
         }
     }
 
-    private CustomTreeItem recurseBranch(TreeData data, UUID responsible) {
-        HashSet<Integer> knownIds;
-        // Figuring out if this branch already exists
-        CustomTreeItem root;
-        if (data.item() == null) {
-            logger.trace("Rebuilding branch: Base tree");
-            root = (CustomTreeItem) this.treeView.getRoot();
-        } else if (this.treeItems.containsKey(data.item().id())) {
-            logger.trace("Rebuilding existing branch: ID " + data.item().id());
-            root = this.treeItems.get(data.item().id());
-        } else {
-            logger.trace("Creating new branch: ID " + data.item().id());
-            IItemInformation itemInfo = (data.scanLocation() != null) ? data.scanLocation() : data.item();
-            root = new CustomTreeItem(itemInfo);
-        }
-
-        // Figuring out if the branch has the correct parent
-        if (data.item() != null) {
-            CustomTreeItem parent = (data.item().parentId() == null)
-                    ? (CustomTreeItem) this.treeView.getRoot() : this.treeItems.get(data.item().parentId());
-            assert parent != null : "Parent item does not exist";
-            CustomTreeItem currentParent = (CustomTreeItem) root.getParent();
-            if (!currentParent.equals(parent)) {
-                currentParent.getChildren().remove(root);
-                parent.getChildren().add(root);
-            }
-        }
-    }
     // #region Actually building UI things
-    private void loadChildrenOf(TreeData target, UUID responsible) {
-        // Voiding operation if a NUKE operation is queued
-        if (this.isFrozen) {
-            logger.warning("Voiding result of operation " + responsible + " because overview is frozen");
-            return;
+    private void initBuildProcess(TreeData data, UUID responsible) {
+        logger.debug("Starting new tree building process");
+        if (this.treeItems.containsKey(data.item().id())) {
+            logger.debug("Found item in tree map: " + data.item().id());
+            this.updateAndTraverse(data, responsible);
+        } else {
+            logger.debug("Unable to find item in tree map: " + data.item().id());
+            this.createAndTraverse(data, responsible);
         }
-        // Obtaining
     }
 
-    private void reloadBranch(TreeData target, UUID responsible) {
-
-    }
-
-    private void buildBaseTree(TreeData baseItems, UUID responsible) {
-        logger.info("Attempting to (re-)build base tree");
-        CustomTreeItem root = new CustomTreeItem();
-        baseItems.children().forEach(item -> {
-            assert item.scanLocation() != null : "Somehow obtained base tree item without scan location";
-            CustomTreeItem newChild = new CustomTreeItem(item.scanLocation());
-            this.configureItem(newChild);
-            root.getChildren().add(newChild);
+    private void nukeTree(TreeData data, UUID responsible) {
+        logger.info("Tree NUKE initialized - killing all existing items");
+        this.treeView.setRoot(new CustomTreeItem());
+        this.treeItems.clear();
+        data.children().forEach(item -> {
+            this.createAndTraverse(item, responsible);
         });
-        this.treeView.setRoot(root);
         this.isFrozen = false;
     }
 }

@@ -36,19 +36,12 @@ public class TreeOperationScheduler implements IExecutorService {
 
     @Override
     public boolean awaitTermination() {
-        try {
-            boolean terminated = this.pool.awaitTermination(10, TimeUnit.SECONDS);
-            logger.debug("Operation executor status: " + terminated);
-            return terminated;
-        } catch (InterruptedException e) {
-            logger.error("Unable to shut down executor service:", e);
-            Thread.currentThread().interrupt();
-            return false;
-        }
+        this.pool.shutdownNow();
+        logger.debug("Operation executor status: Terminated");
+        return true;
     }
 
     public void requestOperation(TreeOperation.OperationRequest request) {
-        logger.info("Received new operation request on item with ID " + request.affectedItem().getItem().id());
         TreeOperation candidate = TreeOperation.create(request);
         boolean resolvedDirectly = resolveDirectAscendants(candidate);
         boolean resolvedRecursively = resolvedDirectly || resolveRecursiveAscendants(candidate);
@@ -60,8 +53,10 @@ public class TreeOperationScheduler implements IExecutorService {
             queue(candidate);
         }
         if (candidate.itemId() != -1) {
+            logger.info("Marking affected tree item " + candidate.itemId() + " pending");
             this.overview.markPending(candidate.itemId());
         }
+        this.processNext();
     }
 
     public boolean isPending(int id) {
@@ -71,9 +66,13 @@ public class TreeOperationScheduler implements IExecutorService {
     // === Private Helper Methods === \\
     private void processNext() {
         if (this.queue.isEmpty() || this.currentlyProcessing.size() == MAX_OPERATION_COUNT) {
-            logger.info("Attempted to perform next operation, but queue was empty or all workers were busy");
+            logger.info(MessageFormat.format(
+                    "Attempted to perform next operation, but {0}",
+                    (this.queue.isEmpty()) ? "queue was empty" : "all workers are busy"
+            ));
             return;
         }
+        logger.info("Finding next most-relevant tree building operation in queue");
         // Attempting to fetch the next operation candidate
         OperationCandidate next = this.queue.stream()
                 // Sorting the queue by priority, from lowest to highest
@@ -97,8 +96,9 @@ public class TreeOperationScheduler implements IExecutorService {
             this.overview.startProcessing(process.itemId(), process.uuid(), process.affectsRecursively());
             this.unQueue(process.uuid());
             this.pool.submit(
-                    new TreeOperationExecutor(process, next.data, this::processNext)
+                    new TreeOperationExecutor(process, next.data, this::dropExecuted)
             );
+            this.currentlyProcessing.add(process.uuid());
             // This fills up the worker in case multiple operations could not be initiated due to
             // processing state, causing worker threads to remain free
             processNext();
@@ -106,11 +106,17 @@ public class TreeOperationScheduler implements IExecutorService {
         }
         logger.debug("Unable to find executable operation in queue");
     }
+
+    private void dropExecuted(UUID operation) {
+        logger.info("Concluded operation with UUID " + operation);
+        this.currentlyProcessing.remove(operation);
+    }
+
     private boolean resolveDirectAscendants(TreeOperation candidate) {
         int effectiveId = candidate.itemId();
         logger.info("Attempting to resolve direct ascendants of operation affecting item: " + effectiveId);
         Set<UUID> directAscendants = this.currentlyQueued.get(effectiveId);
-        if (directAscendants.isEmpty()) {
+        if (directAscendants == null || directAscendants.isEmpty()) {
             logger.info("Found no directly affecting operations in queue map");
             return false;
         }
@@ -130,7 +136,10 @@ public class TreeOperationScheduler implements IExecutorService {
     }
     private boolean resolveRecursiveAscendants(TreeOperation candidate) {
         // TODO: Deal with all operations recursively affecting this one's affected item
-        assert candidate.affectedItem() != null : "Operation with invalid affected item passed into recursive search";
+        if (candidate.affectedItem() == null) {
+            logger.info("Skipping candidate; this is a tree-wide operation");
+            return false;
+        }
         logger.info("Attempting to resolve indirect/undiscovered connections of existing operations to item: " + candidate.itemId());
         Set<TreeOperation> recursiveAscendants = this.queue.stream()
                 .filter(op -> op.scope().getPriority() <= candidate.maxScopeToConsume())
@@ -161,10 +170,14 @@ public class TreeOperationScheduler implements IExecutorService {
         return isConsumed;
     }
     private void resolveAllDescendants(TreeOperation candidate) {
-        // TODO: Deal with all operations affected by this one
+        logger.info("Attempting to resolve all descending operations");
         Set<TreeOperation> potentialDescendants = this.queue.stream()
                 .filter(op -> op.scope().getPriority() >= candidate.minConsumableScope())
                 .collect(Collectors.toSet());
+        if (potentialDescendants.isEmpty()) {
+            logger.info("Found no descending operations; proceeding");
+            return;
+        }
         VariousCallbackInterfaces.IBooleanBiConsumer<Integer, Integer> isDescendant = (candidate.scope().getPriority() <= 1)
                 ? this.overview::isDescendantOf
                 : this.overview::isDirectChildOf;
@@ -215,6 +228,7 @@ public class TreeOperationScheduler implements IExecutorService {
         return false;
     }
     private void queue(TreeOperation candidate) {
+        logger.info("Adding candidate to queue");
         this.queue.add(candidate);
         this.currentlyQueued.computeIfAbsent(candidate.itemId(), k -> new HashSet<>());
         this.currentlyQueued.get(candidate.itemId()).add(candidate.uuid());

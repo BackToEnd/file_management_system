@@ -201,10 +201,10 @@ public class DatabaseSelect {
         double size = result.getDouble("size");
         IItemInformation.ItemStatus status = IItemInformation.ItemStatus.valueOf(result.getString("status"));
         Integer parent = result.getInt("parent");
-        boolean hasChildren = result.getBoolean("has_children");
         if (result.wasNull()) {
             parent = null;
         }
+        boolean hasChildren = result.getBoolean("has_children");
         return new ItemRow(
                 id, name, path, displayName, fileType, lastModified, size, status, parent, hasChildren
         );

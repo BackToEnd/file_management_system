@@ -22,10 +22,10 @@ public record ItemRow(
     @Override
     public String display() {
         return MessageFormat.format(
-                "Item with ID '{0}' >> name: {0} | path: {1} | display name: {2} | file type: {3} | " +
-                        "last modified: {4} | size on disk: {5} | status: {6} | parent ID: {7} | is parent: {8}",
-                new Object[] { this.id, this.name, this.path, this.displayName, this.fileType, formatLastModified(),
-                this.size, this.status.toString(), this.parentId, this.hasChildren}
+                "Item with ID [{0}] >> name: {1} | path: {2} | display name: {3} | file type: {4} | " +
+                        "last modified: {5} | size on disk: {6} | status: {7} | parent ID: {8} | is parent: {9}",
+                this.id, this.name, this.path, this.displayName, this.fileType, this.lastModified, this.size, this.status,
+                this.parentId, this.hasChildren
         );
     }
 

@@ -1,19 +1,137 @@
-[11:18:49.079] [INFO] [file_management_system] > configure: Logger initialized
-[11:18:49.085] [INFO] [file_management_system] > configure: Log directory: logs
-[11:18:49.085] [FINE] [MainApplication] > start: Attempting to load main view FXML file
-[11:18:49.318] [INFO] [Database] > initialize: Database connection established; attempting initialization
-[11:18:49.322] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
-[11:18:49.547] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
-[11:18:49.551] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
-[11:18:49.692] [INFO] [MainController] > initialize: Initiating main application interface
-[11:18:50.090] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
-[11:18:50.090] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
-[11:18:50.090] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
-[11:18:50.090] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
-[11:18:50.091] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
-[11:19:07.160] [INFO] [MainController] > getShutDownTask: Shut-down initiated; shutting down executor services
-[11:19:07.166] [FINE] [MainController] > call: Awaiting all executor service shutdowns on background thread
-[11:19:07.167] [FINEST] [MainController] > call: Shut-down attempt: 0
-[11:19:07.167] [FINE] [Database] > awaitTermination: Read executor status: Terminated
-[11:19:07.167] [FINE] [Database] > awaitTermination: Write executor status: Terminated
-[11:19:07.168] [INFO] [MainController] > getShutDownTask (success): Successfully shut down all executor services; application shutting down
+[16:04:00.410] [INFO] [file_management_system] > configure: Logger initialized
+[16:04:00.414] [INFO] [file_management_system] > configure: Log directory: logs
+[16:04:00.415] [FINE] [MainApplication] > start: Attempting to load main view FXML file
+[16:04:00.610] [INFO] [Database] > initialize: Database connection established; attempting initialization
+[16:04:00.614] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
+[16:04:00.800] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
+[16:04:00.801] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
+[16:04:00.925] [INFO] [MainController] > initialize: Initiating main application interface
+[16:04:01.313] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
+[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
+[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
+[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
+[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
+[16:04:01.314] [FINE] [OverviewController] > enableOverview: Attempting to load base overview
+[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: -1
+[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Skipping candidate; this is a tree-wide operation
+[16:04:01.337] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[16:04:01.338] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[16:04:01.338] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[16:04:01.339] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[16:04:01.340] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[16:04:01.347] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[16:04:01.354] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[16:04:01.355] [INFO] [TreeOperationExecutor] > run: Processing tree-wide operation
+[16:04:01.356] [FINE] [TreeOperationExecutor] > fetchBaseItems: Fetching base items
+[16:04:01.360] [FINE] [Database] > read: Queueing read operation
+[16:04:01.366] [FINE] [DatabaseSelect] > getBaseItems: Result set obtained
+[16:04:01.380] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:01.384] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [10] >> name: Hackers | path: C:\Users\PeterCon\Documents\Hackers\Hackers | display name: Hackers | file type: Folder | last modified: 1.760.444.494.051 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:01.387] [FINE] [TreeOperationExecutor] > fetchBaseItems: Found 2 base items
+[16:04:01.388] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:01.390] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[16:04:01.391] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:01.391] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 10
+[16:04:01.391] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[16:04:01.392] [INFO] [OverviewController] > nukeTree: Tree NUKE initialized - killing all existing items
+[16:04:01.395] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:01.396] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
+[16:04:01.396] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
+[16:04:01.400] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [10] >> name: Hackers | path: C:\Users\PeterCon\Documents\Hackers\Hackers | display name: Hackers | file type: Folder | last modified: 1.760.444.494.051 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:01.400] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
+[16:04:01.400] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
+[16:04:01.402] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 739e4374-f666-47fc-aad6-ec5bf9777cbb
+[16:04:05.677] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 1
+[16:04:05.677] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[16:04:05.678] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 1
+[16:04:05.678] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
+[16:04:05.678] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[16:04:05.679] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[16:04:05.679] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[16:04:05.679] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[16:04:05.679] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 1 pending
+[16:04:05.679] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[16:04:05.679] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[16:04:05.680] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[16:04:05.680] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 1
+[16:04:05.680] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 1
+[16:04:05.681] [FINE] [Database] > read: Queueing read operation
+[16:04:05.688] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.688] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.690] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded and required reload of its own children
+[16:04:05.691] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Fetching child info for item 1
+[16:04:05.691] [FINE] [Database] > read: Queueing read operation
+[16:04:05.693] [FINE] [DatabaseSelect] > getChildrenOf: Fetching children of item with ID: 1
+[16:04:05.695] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [2] >> name: .obsidian | path: C:\Users\PeterCon\Documents\Folklore\.obsidian | display name: .obsidian | file type: Folder | last modified: 1.756.107.429.704 | size on disk: 4.096 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.695] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [3] >> name: Henry.md | path: C:\Users\PeterCon\Documents\Folklore\Henry.md | display name: Henry.md | file type: File | last modified: 1.756.107.588.410 | size on disk: 12.577 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [4] >> name: Jack.md | path: C:\Users\PeterCon\Documents\Folklore\Jack.md | display name: Jack.md | file type: File | last modified: 1.788.268.679.757 | size on disk: 5.688 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [5] >> name: John.md | path: C:\Users\PeterCon\Documents\Folklore\John.md | display name: John.md | file type: File | last modified: 1.746.636.938.859 | size on disk: 50 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.698] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [6] >> name: Luna's Tutor Group.md | path: C:\Users\PeterCon\Documents\Folklore\Luna's Tutor Group.md | display name: Luna's Tutor Group.md | file type: File | last modified: 1.759.908.096.070 | size on disk: 1.375 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.698] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [7] >> name: Numinari.md | path: C:\Users\PeterCon\Documents\Folklore\Numinari.md | display name: Numinari.md | file type: File | last modified: 1.747.231.828.957 | size on disk: 587 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [8] >> name: Paranormal Investigator.md | path: C:\Users\PeterCon\Documents\Folklore\Paranormal Investigator.md | display name: Paranormal Investigator.md | file type: File | last modified: 1.754.167.628.284 | size on disk: 3.866 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [9] >> name: Warlock.md | path: C:\Users\PeterCon\Documents\Folklore\Warlock.md | display name: Warlock.md | file type: File | last modified: 1.761.748.919.233 | size on disk: 14.314 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[16:04:05.702] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Found 8 child items
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 2
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 3
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 4
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 5
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 6
+[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 7
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 8
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 9
+[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[16:04:05.704] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[16:04:05.704] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
+[16:04:05.705] [FINE] [OverviewController] > initBuildProcess: Found item in tree map: 1
+[16:04:05.705] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.706] [FINE] [OverviewController] > updateAndTraverse: Item 1 affected by this operation | Found children: 8
+[16:04:05.707] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [2] >> name: .obsidian | path: C:\Users\PeterCon\Documents\Folklore\.obsidian | display name: .obsidian | file type: Folder | last modified: 1.756.107.429.704 | size on disk: 4.096 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.708] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.708] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.708] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [3] >> name: Henry.md | path: C:\Users\PeterCon\Documents\Folklore\Henry.md | display name: Henry.md | file type: File | last modified: 1.756.107.588.410 | size on disk: 12.577 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.708] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.709] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.709] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [4] >> name: Jack.md | path: C:\Users\PeterCon\Documents\Folklore\Jack.md | display name: Jack.md | file type: File | last modified: 1.788.268.679.757 | size on disk: 5.688 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.709] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.710] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.710] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [5] >> name: John.md | path: C:\Users\PeterCon\Documents\Folklore\John.md | display name: John.md | file type: File | last modified: 1.746.636.938.859 | size on disk: 50 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.711] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.711] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.712] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [6] >> name: Luna's Tutor Group.md | path: C:\Users\PeterCon\Documents\Folklore\Luna's Tutor Group.md | display name: Luna's Tutor Group.md | file type: File | last modified: 1.759.908.096.070 | size on disk: 1.375 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.712] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.712] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.712] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [7] >> name: Numinari.md | path: C:\Users\PeterCon\Documents\Folklore\Numinari.md | display name: Numinari.md | file type: File | last modified: 1.747.231.828.957 | size on disk: 587 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.712] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.713] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.713] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [8] >> name: Paranormal Investigator.md | path: C:\Users\PeterCon\Documents\Folklore\Paranormal Investigator.md | display name: Paranormal Investigator.md | file type: File | last modified: 1.754.167.628.284 | size on disk: 3.866 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.713] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.714] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.714] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [9] >> name: Warlock.md | path: C:\Users\PeterCon\Documents\Folklore\Warlock.md | display name: Warlock.md | file type: File | last modified: 1.761.748.919.233 | size on disk: 14.314 | status: ACTIVE | parent ID: 1 | is parent: false
+[16:04:05.715] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[16:04:05.715] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[16:04:05.715] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 982f3f2a-246a-4578-b288-28cbb7bde2c2
+[16:04:43.510] [INFO] [MainController] > getShutDownTask: Shut-down initiated; shutting down executor services
+[16:04:43.513] [FINE] [MainController] > call: Awaiting all executor service shutdowns on background thread
+[16:04:43.514] [FINE] [TreeOperationScheduler] > awaitTermination: Operation executor status: Terminated
+[16:04:43.514] [FINEST] [MainController] > call: Shut-down attempt: 0
+[16:04:43.514] [FINE] [Database] > awaitTermination: Read executor status: Terminated
+[16:04:43.514] [FINE] [Database] > awaitTermination: Write executor status: Terminated
+[16:04:43.514] [FINE] [MainController] > call: Database shut down: false
+[16:04:43.515] [INFO] [MainController] > getShutDownTask (success): Successfully shut down all executor services; application shutting down

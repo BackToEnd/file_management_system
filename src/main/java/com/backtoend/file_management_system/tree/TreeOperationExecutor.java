@@ -11,7 +11,10 @@ import com.backtoend.file_management_system.tree.CustomTreeItem.TreeItemStatus;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.UUID;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
+
 import com.backtoend.file_management_system.tree.CustomTreeItem.TreeChildrenStatus;
 import javafx.application.Platform;
 
@@ -21,9 +24,9 @@ public class TreeOperationExecutor implements Runnable {
     private final TreeData data;
     private final HashMap<Integer, TreeData> treeDataMap;
     private final Database db;
-    private final Runnable next;
+    private final Consumer<UUID> next;
 
-    public TreeOperationExecutor(TreeOperation operation, TreeData data, Runnable next) {
+    public TreeOperationExecutor(TreeOperation operation, TreeData data, Consumer<UUID> next) {
         this.operation = operation;
         this.data = data;
         this.db = MainApplication.getDbInstance();
@@ -48,7 +51,7 @@ public class TreeOperationExecutor implements Runnable {
             logger.info("Successfully concluded operation; updating overview");
             Platform.runLater(() -> { this.operation.callback().update(root, operation.uuid()); });
         }
-        Platform.runLater(this.next);
+        Platform.runLater(() -> this.next.accept(this.operation.uuid()));
     }
 
     // === Private Helper Methods === \\
@@ -96,6 +99,7 @@ public class TreeOperationExecutor implements Runnable {
                 if (newChild == null) {
                     logger.info("Something went wrong; unable to format child item " + i.getItem().id());
                 }
+                result.add(newChild);
             });
             return result;
         } catch (ExecutionException e) {
@@ -108,7 +112,9 @@ public class TreeOperationExecutor implements Runnable {
     }
 
     private void translateTreeData(TreeData item) {
-        this.treeDataMap.put(item.item().id(), item);
+        if (item.item() != null) {
+            this.treeDataMap.put(item.item().id(), item);
+        }
         item.children().forEach(this::translateTreeData);
     }
 

@@ -74,15 +74,11 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void queue() { setItemStatus(TreeItemStatus.PENDING); }
     public void ready() { setItemStatus(TreeItemStatus.READY); }
 
-    public void updateSelf(ItemRow newItem, ScanLocation newScan) {
+    public void updateSelf(ItemRow newItem, ScanLocation newScan, boolean isPending) {
         super.setValue(newItem);
         this.scanLocation = newScan;
-    }
-
-    public void updateStatus(boolean isPending) {
         this.itemStatus = (isPending) ? TreeItemStatus.PENDING : TreeItemStatus.READY;
-        TreeChildrenStatus snapshot = this.childrenStatus;
-        switch (snapshot) {
+        switch (this.childrenStatus) {
             case LEAF:
                 if (!super.getChildren().isEmpty()) {
                     throw new IllegalStateException(MessageFormat.format(
@@ -102,6 +98,7 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
                 break;
             case LOADING:
                 this.childrenStatus = TreeChildrenStatus.READY;
+                super.getChildren().clear();
                 break;
         }
     }
@@ -109,7 +106,9 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public HashSet<Integer> getChildrenIds() {
         HashSet<Integer> result = new HashSet<>();
         super.getChildren().forEach(child -> {
-            result.add(child.getValue().id());
+            if (child.getValue() != null) {
+                result.add(child.getValue().id());
+            }
         });
         return result;
     }
