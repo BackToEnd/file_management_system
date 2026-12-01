@@ -52,19 +52,20 @@ public class OverviewController {
     private boolean isFrozen;
 
     @FXML
+    // TODO: Override values for cells of tree items with null value
     private void initialize() {
         placeholder.textProperty().bind(i.bind("overview.table.placeholder"));
         nameCol.textProperty().bind(i.bind("overview.table.header.name"));
         nameCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                cellData.getValue().getValue().displayName()
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().displayName() : "ERROR"
         ));
         typeCol.textProperty().bind(i.bind("overview.table.header.type"));
         typeCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                cellData.getValue().getValue().fileType()
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().fileType() : "ERROR"
         ));
         pathCol.textProperty().bind(i.bind("overview.table.header.path"));
         pathCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                cellData.getValue().getValue().path()
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().path() : "ERROR"
         ));
         treeView.setRoot(new CustomTreeItem());
     }

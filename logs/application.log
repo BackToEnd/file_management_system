@@ -1,137 +1,482 @@
-[16:04:00.410] [INFO] [file_management_system] > configure: Logger initialized
-[16:04:00.414] [INFO] [file_management_system] > configure: Log directory: logs
-[16:04:00.415] [FINE] [MainApplication] > start: Attempting to load main view FXML file
-[16:04:00.610] [INFO] [Database] > initialize: Database connection established; attempting initialization
-[16:04:00.614] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
-[16:04:00.800] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
-[16:04:00.801] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
-[16:04:00.925] [INFO] [MainController] > initialize: Initiating main application interface
-[16:04:01.313] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
-[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
-[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
-[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
-[16:04:01.314] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
-[16:04:01.314] [FINE] [OverviewController] > enableOverview: Attempting to load base overview
-[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: -1
-[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
-[16:04:01.337] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Skipping candidate; this is a tree-wide operation
-[16:04:01.337] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
-[16:04:01.338] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
-[16:04:01.338] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
-[16:04:01.339] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
-[16:04:01.340] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
-[16:04:01.347] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
-[16:04:01.354] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
-[16:04:01.355] [INFO] [TreeOperationExecutor] > run: Processing tree-wide operation
-[16:04:01.356] [FINE] [TreeOperationExecutor] > fetchBaseItems: Fetching base items
-[16:04:01.360] [FINE] [Database] > read: Queueing read operation
-[16:04:01.366] [FINE] [DatabaseSelect] > getBaseItems: Result set obtained
-[16:04:01.380] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:01.384] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [10] >> name: Hackers | path: C:\Users\PeterCon\Documents\Hackers\Hackers | display name: Hackers | file type: Folder | last modified: 1.760.444.494.051 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:01.387] [FINE] [TreeOperationExecutor] > fetchBaseItems: Found 2 base items
-[16:04:01.388] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:01.390] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
-[16:04:01.391] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:01.391] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 10
-[16:04:01.391] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
-[16:04:01.392] [INFO] [OverviewController] > nukeTree: Tree NUKE initialized - killing all existing items
-[16:04:01.395] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:01.396] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
-[16:04:01.396] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
-[16:04:01.400] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [10] >> name: Hackers | path: C:\Users\PeterCon\Documents\Hackers\Hackers | display name: Hackers | file type: Folder | last modified: 1.760.444.494.051 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:01.400] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
-[16:04:01.400] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
-[16:04:01.402] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 739e4374-f666-47fc-aad6-ec5bf9777cbb
-[16:04:05.677] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 1
-[16:04:05.677] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
-[16:04:05.678] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 1
-[16:04:05.678] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
-[16:04:05.678] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
-[16:04:05.679] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
-[16:04:05.679] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
-[16:04:05.679] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
-[16:04:05.679] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 1 pending
-[16:04:05.679] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
-[16:04:05.679] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
-[16:04:05.680] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
-[16:04:05.680] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 1
-[16:04:05.680] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 1
-[16:04:05.681] [FINE] [Database] > read: Queueing read operation
-[16:04:05.688] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.688] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.690] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded and required reload of its own children
-[16:04:05.691] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Fetching child info for item 1
-[16:04:05.691] [FINE] [Database] > read: Queueing read operation
-[16:04:05.693] [FINE] [DatabaseSelect] > getChildrenOf: Fetching children of item with ID: 1
-[16:04:05.695] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [2] >> name: .obsidian | path: C:\Users\PeterCon\Documents\Folklore\.obsidian | display name: .obsidian | file type: Folder | last modified: 1.756.107.429.704 | size on disk: 4.096 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.695] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [3] >> name: Henry.md | path: C:\Users\PeterCon\Documents\Folklore\Henry.md | display name: Henry.md | file type: File | last modified: 1.756.107.588.410 | size on disk: 12.577 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.696] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [4] >> name: Jack.md | path: C:\Users\PeterCon\Documents\Folklore\Jack.md | display name: Jack.md | file type: File | last modified: 1.788.268.679.757 | size on disk: 5.688 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [5] >> name: John.md | path: C:\Users\PeterCon\Documents\Folklore\John.md | display name: John.md | file type: File | last modified: 1.746.636.938.859 | size on disk: 50 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.697] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.698] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [6] >> name: Luna's Tutor Group.md | path: C:\Users\PeterCon\Documents\Folklore\Luna's Tutor Group.md | display name: Luna's Tutor Group.md | file type: File | last modified: 1.759.908.096.070 | size on disk: 1.375 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.698] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [7] >> name: Numinari.md | path: C:\Users\PeterCon\Documents\Folklore\Numinari.md | display name: Numinari.md | file type: File | last modified: 1.747.231.828.957 | size on disk: 587 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.699] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [8] >> name: Paranormal Investigator.md | path: C:\Users\PeterCon\Documents\Folklore\Paranormal Investigator.md | display name: Paranormal Investigator.md | file type: File | last modified: 1.754.167.628.284 | size on disk: 3.866 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [9] >> name: Warlock.md | path: C:\Users\PeterCon\Documents\Folklore\Warlock.md | display name: Warlock.md | file type: File | last modified: 1.761.748.919.233 | size on disk: 14.314 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.700] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
-[16:04:05.702] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Found 8 child items
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 2
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 3
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 4
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 5
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 6
-[16:04:05.703] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 7
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 8
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 9
-[16:04:05.704] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
-[16:04:05.704] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
-[16:04:05.704] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
-[16:04:05.705] [FINE] [OverviewController] > initBuildProcess: Found item in tree map: 1
-[16:04:05.705] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.706] [FINE] [OverviewController] > updateAndTraverse: Item 1 affected by this operation | Found children: 8
-[16:04:05.707] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [2] >> name: .obsidian | path: C:\Users\PeterCon\Documents\Folklore\.obsidian | display name: .obsidian | file type: Folder | last modified: 1.756.107.429.704 | size on disk: 4.096 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.708] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.708] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.708] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [3] >> name: Henry.md | path: C:\Users\PeterCon\Documents\Folklore\Henry.md | display name: Henry.md | file type: File | last modified: 1.756.107.588.410 | size on disk: 12.577 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.708] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.709] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.709] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [4] >> name: Jack.md | path: C:\Users\PeterCon\Documents\Folklore\Jack.md | display name: Jack.md | file type: File | last modified: 1.788.268.679.757 | size on disk: 5.688 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.709] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.710] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.710] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [5] >> name: John.md | path: C:\Users\PeterCon\Documents\Folklore\John.md | display name: John.md | file type: File | last modified: 1.746.636.938.859 | size on disk: 50 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.711] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.711] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.712] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [6] >> name: Luna's Tutor Group.md | path: C:\Users\PeterCon\Documents\Folklore\Luna's Tutor Group.md | display name: Luna's Tutor Group.md | file type: File | last modified: 1.759.908.096.070 | size on disk: 1.375 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.712] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.712] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.712] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [7] >> name: Numinari.md | path: C:\Users\PeterCon\Documents\Folklore\Numinari.md | display name: Numinari.md | file type: File | last modified: 1.747.231.828.957 | size on disk: 587 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.712] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.713] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.713] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [8] >> name: Paranormal Investigator.md | path: C:\Users\PeterCon\Documents\Folklore\Paranormal Investigator.md | display name: Paranormal Investigator.md | file type: File | last modified: 1.754.167.628.284 | size on disk: 3.866 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.713] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.714] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.714] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [9] >> name: Warlock.md | path: C:\Users\PeterCon\Documents\Folklore\Warlock.md | display name: Warlock.md | file type: File | last modified: 1.761.748.919.233 | size on disk: 14.314 | status: ACTIVE | parent ID: 1 | is parent: false
-[16:04:05.715] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
-[16:04:05.715] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Folklore | path: C:\Users\PeterCon\Documents\Folklore | display name: Folklore | file type: Folder | last modified: 1.788.267.947.497 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[16:04:05.715] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 982f3f2a-246a-4578-b288-28cbb7bde2c2
-[16:04:43.510] [INFO] [MainController] > getShutDownTask: Shut-down initiated; shutting down executor services
-[16:04:43.513] [FINE] [MainController] > call: Awaiting all executor service shutdowns on background thread
-[16:04:43.514] [FINE] [TreeOperationScheduler] > awaitTermination: Operation executor status: Terminated
-[16:04:43.514] [FINEST] [MainController] > call: Shut-down attempt: 0
-[16:04:43.514] [FINE] [Database] > awaitTermination: Read executor status: Terminated
-[16:04:43.514] [FINE] [Database] > awaitTermination: Write executor status: Terminated
-[16:04:43.514] [FINE] [MainController] > call: Database shut down: false
-[16:04:43.515] [INFO] [MainController] > getShutDownTask (success): Successfully shut down all executor services; application shutting down
+[17:10:49.098] [INFO] [file_management_system] > configure: Logger initialized
+[17:10:49.100] [INFO] [file_management_system] > configure: Log directory: logs
+[17:10:49.100] [FINE] [MainApplication] > start: Attempting to load main view FXML file
+[17:10:49.187] [INFO] [Database] > initialize: Database connection established; attempting initialization
+[17:10:49.189] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
+[17:10:49.277] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
+[17:10:49.278] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
+[17:10:49.306] [INFO] [MainController] > initialize: Initiating main application interface
+[17:10:49.491] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
+[17:10:49.491] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
+[17:10:49.491] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
+[17:10:49.491] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
+[17:10:49.491] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
+[17:10:49.491] [FINE] [OverviewController] > enableOverview: Attempting to load base overview
+[17:10:49.500] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: -1
+[17:10:49.501] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[17:10:49.501] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Skipping candidate; this is a tree-wide operation
+[17:10:49.501] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[17:10:49.501] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[17:10:49.502] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[17:10:49.502] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[17:10:49.502] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[17:10:49.505] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[17:10:49.506] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[17:10:49.506] [INFO] [TreeOperationExecutor] > run: Processing tree-wide operation
+[17:10:49.506] [FINE] [TreeOperationExecutor] > fetchBaseItems: Fetching base items
+[17:10:49.507] [FINE] [Database] > read: Queueing read operation
+[17:10:49.510] [FINE] [DatabaseSelect] > getBaseItems: Result set obtained
+[17:10:49.515] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:49.516] [FINEST] [DatabaseSelect] > getBaseItems: Obtained info: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:49.517] [FINE] [TreeOperationExecutor] > fetchBaseItems: Found 2 base items
+[17:10:49.517] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:49.518] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[17:10:49.518] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:49.519] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 49
+[17:10:49.519] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[17:10:49.520] [INFO] [OverviewController] > nukeTree: Tree NUKE initialized - killing all existing items
+[17:10:49.521] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:49.521] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
+[17:10:49.521] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
+[17:10:49.522] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:49.522] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
+[17:10:49.522] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
+[17:10:49.523] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 1a2bd0e4-5282-408d-bd66-3a929a185b0c
+[17:10:52.070] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 49
+[17:10:52.070] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[17:10:52.071] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 49
+[17:10:52.071] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
+[17:10:52.071] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[17:10:52.071] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[17:10:52.071] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[17:10:52.071] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[17:10:52.071] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 49 pending
+[17:10:52.071] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[17:10:52.071] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[17:10:52.071] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[17:10:52.071] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 49
+[17:10:52.072] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 49
+[17:10:52.072] [FINE] [Database] > read: Queueing read operation
+[17:10:52.076] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.076] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.077] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded and required reload of its own children
+[17:10:52.077] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Fetching child info for item 49
+[17:10:52.077] [FINE] [Database] > read: Queueing read operation
+[17:10:52.078] [FINE] [DatabaseSelect] > getChildrenOf: Fetching children of item with ID: 49
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [50] >> name: Epic | path: G:\Games\Epic | display name: Epic | file type: Folder | last modified: 1.780.553.147.544 | size on disk: 4.096 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [51] >> name: itch | path: G:\Games\itch | display name: itch | file type: Folder | last modified: 1.731.432.245.482 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [52] >> name: Minesweeper | path: G:\Games\Minesweeper | display name: Minesweeper | file type: Folder | last modified: 1.716.902.659.168 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.079] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [53] >> name: Mods | path: G:\Games\Mods | display name: Mods | file type: Folder | last modified: 1.715.111.978.489 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [54] >> name: Mojang | path: G:\Games\Mojang | display name: Mojang | file type: Folder | last modified: 1.715.584.869.893 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [55] >> name: Steam | path: G:\Games\Steam | display name: Steam | file type: Folder | last modified: 1.796.140.494.491 | size on disk: 4.096 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [56] >> name: Ubisoft | path: G:\Games\Ubisoft | display name: Ubisoft | file type: Folder | last modified: 1.781.188.626.650 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.080] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Found 7 child items
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 50
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 51
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 52
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 53
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.081] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 54
+[17:10:52.082] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.082] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 55
+[17:10:52.082] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:52.082] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 56
+[17:10:52.082] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 49
+[17:10:52.082] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[17:10:52.085] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
+[17:10:52.085] [FINE] [OverviewController] > initBuildProcess: Found item in tree map: 49
+[17:10:52.085] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.086] [FINE] [OverviewController] > updateAndTraverse: Item 49 affected by this operation | Found children: 7
+[17:10:52.086] [FINEST] [CustomTreeItem] > updateSelf: Tree item is now READY
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [50] >> name: Epic | path: G:\Games\Epic | display name: Epic | file type: Folder | last modified: 1.780.553.147.544 | size on disk: 4.096 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.087] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [51] >> name: itch | path: G:\Games\itch | display name: itch | file type: Folder | last modified: 1.731.432.245.482 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.087] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [52] >> name: Minesweeper | path: G:\Games\Minesweeper | display name: Minesweeper | file type: Folder | last modified: 1.716.902.659.168 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.087] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.087] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [53] >> name: Mods | path: G:\Games\Mods | display name: Mods | file type: Folder | last modified: 1.715.111.978.489 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.088] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [54] >> name: Mojang | path: G:\Games\Mojang | display name: Mojang | file type: Folder | last modified: 1.715.584.869.893 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.088] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [55] >> name: Steam | path: G:\Games\Steam | display name: Steam | file type: Folder | last modified: 1.796.140.494.491 | size on disk: 4.096 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.088] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.088] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [56] >> name: Ubisoft | path: G:\Games\Ubisoft | display name: Ubisoft | file type: Folder | last modified: 1.781.188.626.650 | size on disk: 0 | status: ACTIVE | parent ID: 49 | is parent: false
+[17:10:52.089] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 49
+[17:10:52.089] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [49] >> name: Games | path: G:\Games | display name: Games | file type: Folder | last modified: 1.783.427.996.819 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:52.089] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID b05fa900-a079-41ea-a099-6a72cd22dd03
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 1
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 1
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
+[17:10:53.558] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[17:10:53.558] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[17:10:53.558] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[17:10:53.558] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 1 pending
+[17:10:53.559] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[17:10:53.559] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[17:10:53.559] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 1
+[17:10:53.559] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[17:10:53.559] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 1
+[17:10:53.559] [FINE] [Database] > read: Queueing read operation
+[17:10:53.561] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.561] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.561] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded and required reload of its own children
+[17:10:53.561] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Fetching child info for item 1
+[17:10:53.561] [FINE] [Database] > read: Queueing read operation
+[17:10:53.562] [FINE] [DatabaseSelect] > getChildrenOf: Fetching children of item with ID: 1
+[17:10:53.562] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [2] >> name: adopting-a-numinari.docx | path: G:\documents\RPG\adopting-a-numinari.docx | display name: adopting-a-numinari.docx | file type: File | last modified: 1.739.568.084.246 | size on disk: 21.361 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.562] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.562] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [3] >> name: alex.docx | path: G:\documents\RPG\alex.docx | display name: alex.docx | file type: File | last modified: 1.706.359.793.580 | size on disk: 13.649 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.562] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [4] >> name: alien.docx | path: G:\documents\RPG\alien.docx | display name: alien.docx | file type: File | last modified: 1.724.839.503.874 | size on disk: 18.373 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [5] >> name: BackToEnd.docx | path: G:\documents\RPG\BackToEnd.docx | display name: BackToEnd.docx | file type: File | last modified: 1.735.657.798.194 | size on disk: 31.696 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [6] >> name: Ben (AutoRecovered).docx | path: G:\documents\RPG\Ben (AutoRecovered).docx | display name: Ben (AutoRecovered).docx | file type: File | last modified: 1.732.189.133.185 | size on disk: 19.221 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [7] >> name: Ben (AutoRecovered).odt | path: G:\documents\RPG\Ben (AutoRecovered).odt | display name: Ben (AutoRecovered).odt | file type: File | last modified: 1.730.725.553.396 | size on disk: 10.476 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [8] >> name: Ben.odt | path: G:\documents\RPG\Ben.odt | display name: Ben.odt | file type: File | last modified: 1.681.720.042.356 | size on disk: 36.600 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.564] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [9] >> name: blake.docx | path: G:\documents\RPG\blake.docx | display name: blake.docx | file type: File | last modified: 1.718.108.008.404 | size on disk: 15.183 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [10] >> name: class.docx | path: G:\documents\RPG\class.docx | display name: class.docx | file type: File | last modified: 1.742.560.207.145 | size on disk: 18.914 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [11] >> name: contact.docx | path: G:\documents\RPG\contact.docx | display name: contact.docx | file type: File | last modified: 1.706.361.107.269 | size on disk: 47.469 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [12] >> name: dungeon.docx | path: G:\documents\RPG\dungeon.docx | display name: dungeon.docx | file type: File | last modified: 1.710.630.150.807 | size on disk: 18.235 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.565] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [13] >> name: Eclipse.docx | path: G:\documents\RPG\Eclipse.docx | display name: Eclipse.docx | file type: File | last modified: 1.724.839.019.773 | size on disk: 48.475 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [14] >> name: GDU.docx | path: G:\documents\RPG\GDU.docx | display name: GDU.docx | file type: File | last modified: 1.741.039.411.651 | size on disk: 19.650 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [15] >> name: healer.docx | path: G:\documents\RPG\healer.docx | display name: healer.docx | file type: File | last modified: 1.710.633.866.404 | size on disk: 14.714 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [16] >> name: hitman.docx | path: G:\documents\RPG\hitman.docx | display name: hitman.docx | file type: File | last modified: 1.710.695.687.710 | size on disk: 16.515 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [17] >> name: in-another-reality.odt | path: G:\documents\RPG\in-another-reality.odt | display name: in-another-reality.odt | file type: File | last modified: 1.692.205.827.640 | size on disk: 78.246 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [18] >> name: letters-structure.txt | path: G:\documents\RPG\letters-structure.txt | display name: letters-structure.txt | file type: File | last modified: 1.721.481.921.627 | size on disk: 2.369 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.566] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [19] >> name: letters-uncensored.docx | path: G:\documents\RPG\letters-uncensored.docx | display name: letters-uncensored.docx | file type: File | last modified: 1.723.563.066.622 | size on disk: 18.895 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [20] >> name: letters.docx | path: G:\documents\RPG\letters.docx | display name: letters.docx | file type: File | last modified: 1.705.357.356.105 | size on disk: 108.132 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [21] >> name: Lily.docx | path: G:\documents\RPG\Lily.docx | display name: Lily.docx | file type: File | last modified: 1.719.510.260.999 | size on disk: 13.878 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [22] >> name: lost.docx | path: G:\documents\RPG\lost.docx | display name: lost.docx | file type: File | last modified: 1.734.125.511.293 | size on disk: 17.377 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.567] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [23] >> name: magic.docx | path: G:\documents\RPG\magic.docx | display name: magic.docx | file type: File | last modified: 1.737.549.583.726 | size on disk: 15.929 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [24] >> name: mimic.docx | path: G:\documents\RPG\mimic.docx | display name: mimic.docx | file type: File | last modified: 1.726.921.689.383 | size on disk: 24.145 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [25] >> name: mind-flayer.odt | path: G:\documents\RPG\mind-flayer.odt | display name: mind-flayer.odt | file type: File | last modified: 1.692.206.160.615 | size on disk: 37.441 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [26] >> name: monster.odt | path: G:\documents\RPG\monster.odt | display name: monster.odt | file type: File | last modified: 1.692.210.583.188 | size on disk: 51.277 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.568] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [27] >> name: new_approach.docx | path: G:\documents\RPG\new_approach.docx | display name: new_approach.docx | file type: File | last modified: 1.741.015.859.059 | size on disk: 28.301 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [28] >> name: Numinari-parent.docx | path: G:\documents\RPG\Numinari-parent.docx | display name: Numinari-parent.docx | file type: File | last modified: 1.741.003.868.926 | size on disk: 21.285 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [29] >> name: outcast_protector.docx | path: G:\documents\RPG\outcast_protector.docx | display name: outcast_protector.docx | file type: File | last modified: 1.714.821.924.737 | size on disk: 37.193 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [30] >> name: phantom_warrior.docx | path: G:\documents\RPG\phantom_warrior.docx | display name: phantom_warrior.docx | file type: File | last modified: 1.727.248.499.668 | size on disk: 18.299 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [31] >> name: phantom_warrior.odt | path: G:\documents\RPG\phantom_warrior.odt | display name: phantom_warrior.odt | file type: File | last modified: 1.693.433.845.761 | size on disk: 48.271 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [32] >> name: rogue.docx | path: G:\documents\RPG\rogue.docx | display name: rogue.docx | file type: File | last modified: 1.721.651.628.314 | size on disk: 19.046 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.569] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [33] >> name: runes.docx | path: G:\documents\RPG\runes.docx | display name: runes.docx | file type: File | last modified: 1.735.656.731.619 | size on disk: 17.901 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [34] >> name: shadow-magic.docx | path: G:\documents\RPG\shadow-magic.docx | display name: shadow-magic.docx | file type: File | last modified: 1.745.656.566.918 | size on disk: 16.687 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [35] >> name: shadow-rituals.txt | path: G:\documents\RPG\shadow-rituals.txt | display name: shadow-rituals.txt | file type: File | last modified: 1.745.656.545.687 | size on disk: 4.525 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [36] >> name: summoned.docx | path: G:\documents\RPG\summoned.docx | display name: summoned.docx | file type: File | last modified: 1.721.651.033.697 | size on disk: 19.610 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [37] >> name: test.docx | path: G:\documents\RPG\test.docx | display name: test.docx | file type: File | last modified: 1.727.719.504.630 | size on disk: 17.088 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [38] >> name: ~$class.docx | path: G:\documents\RPG\~$class.docx | display name: ~$class.docx | file type: File | last modified: 1.742.415.674.606 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [39] >> name: ~$clipse.docx | path: G:\documents\RPG\~$clipse.docx | display name: ~$clipse.docx | file type: File | last modified: 1.703.615.256.666 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.570] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [40] >> name: ~$Lily.docx | path: G:\documents\RPG\~$Lily.docx | display name: ~$Lily.docx | file type: File | last modified: 1.719.341.877.096 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [41] >> name: ~$magic.docx | path: G:\documents\RPG\~$magic.docx | display name: ~$magic.docx | file type: File | last modified: 1.703.763.091.513 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [42] >> name: ~$ontact.docx | path: G:\documents\RPG\~$ontact.docx | display name: ~$ontact.docx | file type: File | last modified: 1.703.930.492.046 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [43] >> name: ~$runes.docx | path: G:\documents\RPG\~$runes.docx | display name: ~$runes.docx | file type: File | last modified: 1.727.375.137.030 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.571] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [44] >> name: ~$w_approach.docx | path: G:\documents\RPG\~$w_approach.docx | display name: ~$w_approach.docx | file type: File | last modified: 1.710.255.920.365 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [45] >> name: ~WRL0228.tmp | path: G:\documents\RPG\~WRL0228.tmp | display name: ~WRL0228.tmp | file type: File | last modified: 1.703.426.853.980 | size on disk: 26.814 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [46] >> name: ~WRL1228.tmp | path: G:\documents\RPG\~WRL1228.tmp | display name: ~WRL1228.tmp | file type: File | last modified: 1.713.363.570.104 | size on disk: 16.421 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [47] >> name: ~WRL1948.tmp | path: G:\documents\RPG\~WRL1948.tmp | display name: ~WRL1948.tmp | file type: File | last modified: 1.703.930.944.671 | size on disk: 46.006 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [48] >> name: ~WRL4054.tmp | path: G:\documents\RPG\~WRL4054.tmp | display name: ~WRL4054.tmp | file type: File | last modified: 1.710.257.916.919 | size on disk: 19.954 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.572] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Found 47 child items
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 2
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 3
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 4
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 5
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 6
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 7
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 8
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 9
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 10
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 11
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 12
+[17:10:53.573] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 13
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 14
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 15
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 16
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 17
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 18
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 19
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 20
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 21
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 22
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 23
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 24
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 25
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 26
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 27
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 28
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 29
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 30
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 31
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 32
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 33
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 34
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 35
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 36
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 37
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 38
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 39
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 40
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 41
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 42
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 43
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 44
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 45
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 46
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.574] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 47
+[17:10:53.575] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[17:10:53.575] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 48
+[17:10:53.575] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[17:10:53.575] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[17:10:53.575] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
+[17:10:53.575] [FINE] [OverviewController] > initBuildProcess: Found item in tree map: 1
+[17:10:53.575] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.575] [FINE] [OverviewController] > updateAndTraverse: Item 1 affected by this operation | Found children: 47
+[17:10:53.575] [FINEST] [CustomTreeItem] > updateSelf: Tree item is now READY
+[17:10:53.575] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [2] >> name: adopting-a-numinari.docx | path: G:\documents\RPG\adopting-a-numinari.docx | display name: adopting-a-numinari.docx | file type: File | last modified: 1.739.568.084.246 | size on disk: 21.361 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.575] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.575] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [3] >> name: alex.docx | path: G:\documents\RPG\alex.docx | display name: alex.docx | file type: File | last modified: 1.706.359.793.580 | size on disk: 13.649 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.576] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [4] >> name: alien.docx | path: G:\documents\RPG\alien.docx | display name: alien.docx | file type: File | last modified: 1.724.839.503.874 | size on disk: 18.373 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.576] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [5] >> name: BackToEnd.docx | path: G:\documents\RPG\BackToEnd.docx | display name: BackToEnd.docx | file type: File | last modified: 1.735.657.798.194 | size on disk: 31.696 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.576] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [6] >> name: Ben (AutoRecovered).docx | path: G:\documents\RPG\Ben (AutoRecovered).docx | display name: Ben (AutoRecovered).docx | file type: File | last modified: 1.732.189.133.185 | size on disk: 19.221 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.576] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [7] >> name: Ben (AutoRecovered).odt | path: G:\documents\RPG\Ben (AutoRecovered).odt | display name: Ben (AutoRecovered).odt | file type: File | last modified: 1.730.725.553.396 | size on disk: 10.476 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.576] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.576] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [8] >> name: Ben.odt | path: G:\documents\RPG\Ben.odt | display name: Ben.odt | file type: File | last modified: 1.681.720.042.356 | size on disk: 36.600 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.577] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [9] >> name: blake.docx | path: G:\documents\RPG\blake.docx | display name: blake.docx | file type: File | last modified: 1.718.108.008.404 | size on disk: 15.183 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.577] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [10] >> name: class.docx | path: G:\documents\RPG\class.docx | display name: class.docx | file type: File | last modified: 1.742.560.207.145 | size on disk: 18.914 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.577] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [11] >> name: contact.docx | path: G:\documents\RPG\contact.docx | display name: contact.docx | file type: File | last modified: 1.706.361.107.269 | size on disk: 47.469 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.577] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [12] >> name: dungeon.docx | path: G:\documents\RPG\dungeon.docx | display name: dungeon.docx | file type: File | last modified: 1.710.630.150.807 | size on disk: 18.235 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.577] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.577] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [13] >> name: Eclipse.docx | path: G:\documents\RPG\Eclipse.docx | display name: Eclipse.docx | file type: File | last modified: 1.724.839.019.773 | size on disk: 48.475 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.578] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [14] >> name: GDU.docx | path: G:\documents\RPG\GDU.docx | display name: GDU.docx | file type: File | last modified: 1.741.039.411.651 | size on disk: 19.650 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.578] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [15] >> name: healer.docx | path: G:\documents\RPG\healer.docx | display name: healer.docx | file type: File | last modified: 1.710.633.866.404 | size on disk: 14.714 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.578] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [16] >> name: hitman.docx | path: G:\documents\RPG\hitman.docx | display name: hitman.docx | file type: File | last modified: 1.710.695.687.710 | size on disk: 16.515 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.578] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.578] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [17] >> name: in-another-reality.odt | path: G:\documents\RPG\in-another-reality.odt | display name: in-another-reality.odt | file type: File | last modified: 1.692.205.827.640 | size on disk: 78.246 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [18] >> name: letters-structure.txt | path: G:\documents\RPG\letters-structure.txt | display name: letters-structure.txt | file type: File | last modified: 1.721.481.921.627 | size on disk: 2.369 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [19] >> name: letters-uncensored.docx | path: G:\documents\RPG\letters-uncensored.docx | display name: letters-uncensored.docx | file type: File | last modified: 1.723.563.066.622 | size on disk: 18.895 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [20] >> name: letters.docx | path: G:\documents\RPG\letters.docx | display name: letters.docx | file type: File | last modified: 1.705.357.356.105 | size on disk: 108.132 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [21] >> name: Lily.docx | path: G:\documents\RPG\Lily.docx | display name: Lily.docx | file type: File | last modified: 1.719.510.260.999 | size on disk: 13.878 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [22] >> name: lost.docx | path: G:\documents\RPG\lost.docx | display name: lost.docx | file type: File | last modified: 1.734.125.511.293 | size on disk: 17.377 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.579] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.579] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [23] >> name: magic.docx | path: G:\documents\RPG\magic.docx | display name: magic.docx | file type: File | last modified: 1.737.549.583.726 | size on disk: 15.929 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [24] >> name: mimic.docx | path: G:\documents\RPG\mimic.docx | display name: mimic.docx | file type: File | last modified: 1.726.921.689.383 | size on disk: 24.145 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [25] >> name: mind-flayer.odt | path: G:\documents\RPG\mind-flayer.odt | display name: mind-flayer.odt | file type: File | last modified: 1.692.206.160.615 | size on disk: 37.441 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [26] >> name: monster.odt | path: G:\documents\RPG\monster.odt | display name: monster.odt | file type: File | last modified: 1.692.210.583.188 | size on disk: 51.277 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [27] >> name: new_approach.docx | path: G:\documents\RPG\new_approach.docx | display name: new_approach.docx | file type: File | last modified: 1.741.015.859.059 | size on disk: 28.301 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [28] >> name: Numinari-parent.docx | path: G:\documents\RPG\Numinari-parent.docx | display name: Numinari-parent.docx | file type: File | last modified: 1.741.003.868.926 | size on disk: 21.285 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [29] >> name: outcast_protector.docx | path: G:\documents\RPG\outcast_protector.docx | display name: outcast_protector.docx | file type: File | last modified: 1.714.821.924.737 | size on disk: 37.193 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.580] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.580] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [30] >> name: phantom_warrior.docx | path: G:\documents\RPG\phantom_warrior.docx | display name: phantom_warrior.docx | file type: File | last modified: 1.727.248.499.668 | size on disk: 18.299 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [31] >> name: phantom_warrior.odt | path: G:\documents\RPG\phantom_warrior.odt | display name: phantom_warrior.odt | file type: File | last modified: 1.693.433.845.761 | size on disk: 48.271 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [32] >> name: rogue.docx | path: G:\documents\RPG\rogue.docx | display name: rogue.docx | file type: File | last modified: 1.721.651.628.314 | size on disk: 19.046 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [33] >> name: runes.docx | path: G:\documents\RPG\runes.docx | display name: runes.docx | file type: File | last modified: 1.735.656.731.619 | size on disk: 17.901 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [34] >> name: shadow-magic.docx | path: G:\documents\RPG\shadow-magic.docx | display name: shadow-magic.docx | file type: File | last modified: 1.745.656.566.918 | size on disk: 16.687 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [35] >> name: shadow-rituals.txt | path: G:\documents\RPG\shadow-rituals.txt | display name: shadow-rituals.txt | file type: File | last modified: 1.745.656.545.687 | size on disk: 4.525 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [36] >> name: summoned.docx | path: G:\documents\RPG\summoned.docx | display name: summoned.docx | file type: File | last modified: 1.721.651.033.697 | size on disk: 19.610 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [37] >> name: test.docx | path: G:\documents\RPG\test.docx | display name: test.docx | file type: File | last modified: 1.727.719.504.630 | size on disk: 17.088 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.581] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [38] >> name: ~$class.docx | path: G:\documents\RPG\~$class.docx | display name: ~$class.docx | file type: File | last modified: 1.742.415.674.606 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.581] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [39] >> name: ~$clipse.docx | path: G:\documents\RPG\~$clipse.docx | display name: ~$clipse.docx | file type: File | last modified: 1.703.615.256.666 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [40] >> name: ~$Lily.docx | path: G:\documents\RPG\~$Lily.docx | display name: ~$Lily.docx | file type: File | last modified: 1.719.341.877.096 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [41] >> name: ~$magic.docx | path: G:\documents\RPG\~$magic.docx | display name: ~$magic.docx | file type: File | last modified: 1.703.763.091.513 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [42] >> name: ~$ontact.docx | path: G:\documents\RPG\~$ontact.docx | display name: ~$ontact.docx | file type: File | last modified: 1.703.930.492.046 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [43] >> name: ~$runes.docx | path: G:\documents\RPG\~$runes.docx | display name: ~$runes.docx | file type: File | last modified: 1.727.375.137.030 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [44] >> name: ~$w_approach.docx | path: G:\documents\RPG\~$w_approach.docx | display name: ~$w_approach.docx | file type: File | last modified: 1.710.255.920.365 | size on disk: 162 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [45] >> name: ~WRL0228.tmp | path: G:\documents\RPG\~WRL0228.tmp | display name: ~WRL0228.tmp | file type: File | last modified: 1.703.426.853.980 | size on disk: 26.814 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [46] >> name: ~WRL1228.tmp | path: G:\documents\RPG\~WRL1228.tmp | display name: ~WRL1228.tmp | file type: File | last modified: 1.713.363.570.104 | size on disk: 16.421 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [47] >> name: ~WRL1948.tmp | path: G:\documents\RPG\~WRL1948.tmp | display name: ~WRL1948.tmp | file type: File | last modified: 1.703.930.944.671 | size on disk: 46.006 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [48] >> name: ~WRL4054.tmp | path: G:\documents\RPG\~WRL4054.tmp | display name: ~WRL4054.tmp | file type: File | last modified: 1.710.257.916.919 | size on disk: 19.954 | status: ACTIVE | parent ID: 1 | is parent: false
+[17:10:53.582] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[17:10:53.582] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: RPG | path: G:\documents\RPG | display name: RPG | file type: Folder | last modified: 1.765.225.942.669 | size on disk: 8.192 | status: ACTIVE | parent ID: null | is parent: true
+[17:10:53.582] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 4510266e-92c8-449d-887c-fb075a05daf4

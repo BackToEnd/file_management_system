@@ -1,5 +1,6 @@
 package com.backtoend.file_management_system.tree;
 
+import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.model.IItemInformation;
 import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 public class CustomTreeItem extends TreeItem<ItemRow> {
+    private final AppLogger logger = AppLogger.getLogger(CustomTreeItem.class);
     private ScanLocation scanLocation;
     private TreeChildrenStatus childrenStatus;
     private TreeItemStatus itemStatus;
@@ -74,12 +76,14 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void queue() { setItemStatus(TreeItemStatus.PENDING); }
     public void ready() { setItemStatus(TreeItemStatus.READY); }
 
+    // FIXME: everything
     public void updateSelf(ItemRow newItem, ScanLocation newScan, boolean isPending) {
         super.setValue(newItem);
         this.scanLocation = newScan;
         this.itemStatus = (isPending) ? TreeItemStatus.PENDING : TreeItemStatus.READY;
         switch (this.childrenStatus) {
             case LEAF:
+                logger.trace("Tree item is now LEAF");
                 if (!super.getChildren().isEmpty()) {
                     throw new IllegalStateException(MessageFormat.format(
                             "Item with ID {0} has status LEAF, but {1} child items",
@@ -88,6 +92,7 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
                 }
                 break;
             case NOT_LOADED:
+                logger.trace("Tree item is now NOT_LOADED");
                 if (!super.getChildren().isEmpty()) {
                     throw new IllegalStateException(MessageFormat.format(
                             "Item with ID {0} has status LEAF, but {1} child items",
@@ -97,6 +102,7 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
                 super.getChildren().add(new CustomTreeItem());
                 break;
             case LOADING:
+                logger.trace("Tree item is now READY");
                 this.childrenStatus = TreeChildrenStatus.READY;
                 super.getChildren().clear();
                 break;
