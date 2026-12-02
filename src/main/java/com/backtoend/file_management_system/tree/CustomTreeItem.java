@@ -80,31 +80,6 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
         super.setValue(newItem);
         this.scanLocation = newScan;
         this.itemStatus = (isPending) ? TreeItemStatus.PENDING : TreeItemStatus.READY;
-        switch (this.childrenStatus) {
-            case LEAF:
-                logger.trace("Tree item is now LEAF");
-                if (!super.getChildren().isEmpty()) {
-                    throw new IllegalStateException(MessageFormat.format(
-                            "Item with ID {0} has status LEAF, but {1} child items",
-                            this.getValue().id(), super.getChildren().size()
-                    ));
-                }
-                break;
-            case NOT_LOADED:
-                logger.trace("Tree item is now NOT_LOADED");
-                if (!super.getChildren().isEmpty()) {
-                    throw new IllegalStateException(MessageFormat.format(
-                            "Item with ID {0} has status LEAF, but {1} child items",
-                            this.getValue().id(), super.getChildren().size()
-                    ));
-                }
-                super.getChildren().add(new CustomTreeItem());
-                break;
-            case LOADING:
-                logger.trace("Tree item is now READY");
-                this.childrenStatus = TreeChildrenStatus.READY;
-                break;
-        }
     }
 
     public HashSet<Integer> getChildrenIds() {

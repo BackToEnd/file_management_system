@@ -35,7 +35,6 @@ public class DatabaseBulkInsert {
         HashMap<String, Integer> descendants;
         try {
             descendants = db.read(conn -> DatabaseSelect.reverseEngineerParents(parent.path(), conn)).get();
-
         } catch (InterruptedException e) {
             logger.error("Read task was interrupted:", e);
             feedback.add(FeedbackMsg.create("database.insert.bulk.descendants.interrupted"));

@@ -243,6 +243,18 @@ public class OverviewController {
         this.queueOperation(Operations.NUKE, -1, this::nukeTree);
     }
 
+    public void finalizeTreeUpdates() {
+        this.treeView.getRoot().getChildren().forEach(child -> {
+            if (child.getValue() != null && child.getValue().parentId() != null) {
+                CustomTreeItem parentItem = this.treeItems.get(child.getValue().parentId());
+                if (parentItem != null) {
+                    this.treeView.getRoot().getChildren().remove(child);
+                    parentItem.getChildren().add(child);
+                }
+            }
+        });
+    }
+
     // === Private Helper Methods === \\
     private void configureItem(CustomTreeItem item) {
         this.treeItems.put(item.getValue().id(), item);
@@ -275,6 +287,8 @@ public class OverviewController {
         assert data.item() != null : "Tried to update root element";
         CustomTreeItem root = this.treeItems.get(data.item().id());
         assert root != null : "Unable to fetch tree item";
+        root.setChildrenStatus(data.childrenStatus());
+        root.updateSelf(data.item(), data.scanLocation(), this.scheduler.isPending(data.item().id()));
         this.confirmParent(root);
         if (this.affectedByOperation.get(data.item().id()) == responsible) {
             logger.debug("Item " + data.item().id() + " affected by this operation | Found children: " + data.children().size());
@@ -289,8 +303,10 @@ public class OverviewController {
                 int childId = child.item().id();
                 seenIds.add(childId);
                 if (this.treeItems.containsKey(childId)) {
+                    logger.debug("Updating child with ID " + child);
                     this.updateAndTraverse(child, responsible);
                 } else {
+                    logger.debug("Creating child with ID " + child);
                     this.createAndTraverse(child, responsible);
                 }
             });
@@ -301,7 +317,6 @@ public class OverviewController {
                 this.treeItems.remove(id);
                 this.affectedByOperation.remove(id);
             });
-            root.updateSelf(data.item(), data.scanLocation(), this.scheduler.isPending(data.item().id()));
         }
     }
 

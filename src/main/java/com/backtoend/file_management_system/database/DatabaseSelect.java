@@ -161,15 +161,18 @@ public class DatabaseSelect {
         String query = """
                 SELECT id, path
                 FROM item
-                WHERE path LIKE ? ESCAPE '\\';
+                WHERE path LIKE ?;
                 """;
+        String escapedPath = DirectoryHandler.escapePath(parentPath) + "\\%";
+        logger.debug("Reverse-engineering parents with path: " + escapedPath);
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
             HashMap<String, Integer> pathToId = new HashMap<>();
-            stmt.setString(1, DirectoryHandler.escapePath(parentPath));
+            stmt.setString(1, escapedPath);
             ResultSet result = stmt.executeQuery();
             while(result.next()) {
                 pathToId.put(result.getString("path"), result.getInt("id"));
             }
+            logger.debug("Found: " + pathToId);
             return pathToId;
         }
     }

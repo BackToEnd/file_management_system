@@ -111,6 +111,7 @@ public class TreeOperationScheduler implements IExecutorService {
     private void dropExecuted(UUID operation) {
         logger.info("Concluded operation with UUID " + operation);
         this.currentlyProcessing.remove(operation);
+        this.overview.finalizeTreeUpdates();
     }
 
     private boolean resolveDirectAscendants(TreeOperation candidate) {
