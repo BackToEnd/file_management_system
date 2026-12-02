@@ -2,6 +2,7 @@ package com.backtoend.file_management_system.controller;
 
 import com.backtoend.file_management_system.MainApplication;
 import com.backtoend.file_management_system.database.Database;
+import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.model.IItemInformation;
 import com.backtoend.file_management_system.model.ItemRow;
@@ -11,6 +12,7 @@ import com.backtoend.file_management_system.tree.TreeData;
 import com.backtoend.file_management_system.tree.TreeOperation;
 import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.I18n;
+import com.sun.source.tree.Tree;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -52,20 +54,27 @@ public class OverviewController {
     private boolean isFrozen;
 
     @FXML
-    // TODO: Override values for cells of tree items with null value
     private void initialize() {
         placeholder.textProperty().bind(i.bind("overview.table.placeholder"));
         nameCol.textProperty().bind(i.bind("overview.table.header.name"));
-        nameCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().displayName() : "ERROR"
-        ));
+        nameCol.setCellValueFactory(cellData -> {
+            CustomTreeItem treeItem = (CustomTreeItem) cellData.getValue();
+            if (treeItem == null || treeItem.getValue() == null) {
+                logger.warning(MessageFormat.format(
+                        "NULL TREE ITEM VALUE DETECTED! Tree item: {0} | Parent: {1} | Expanded: {2}",
+                        treeItem, (treeItem == null? null : treeItem.getParent()), (treeItem != null && treeItem.isExpanded())
+                ));
+                return new ReadOnlyStringWrapper("Pending...");
+            }
+            return new ReadOnlyStringWrapper(cellData.getValue().getValue().displayName());
+        });
         typeCol.textProperty().bind(i.bind("overview.table.header.type"));
         typeCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().fileType() : "ERROR"
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().fileType() : "..."
         ));
         pathCol.textProperty().bind(i.bind("overview.table.header.path"));
         pathCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
-                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().path() : "ERROR"
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().path() : "..."
         ));
         treeView.setRoot(new CustomTreeItem());
     }
@@ -116,6 +125,7 @@ public class OverviewController {
         assert this.treeItems.containsKey(id) : "Tree items does not contain item ID";
         this.treeItems.get(id).process();
     }
+
     public TreeData getSingleInfo(int id) {
         CustomTreeItem item = this.treeItems.get(id);
         assert item != null : "getSingleInfo was given an unknown ID";
@@ -126,31 +136,52 @@ public class OverviewController {
                 item.getValue(), item.getScanLocation(), new ArrayList<TreeData>(), item.getItemStatus(), item.getChildrenStatus()
         );
     }
-    public TreeData getBranchInfo(int id, boolean recursive) {
+
+    public OperationResult<TreeData> getBranchInfo(int id, boolean recursive) {
         TreeData result;
         CustomTreeItem root;
+        OperationResult.OperationStatus status;
         if (id == -1) {
             result = new TreeData(null, null, new ArrayList<TreeData>(), null, null);
             root = (CustomTreeItem) this.treeView.getRoot();
+            status = OperationResult.OperationStatus.SUCCESS;
+        } else if (!this.treeItems.containsKey(id)) {
+            result = null;
+            root = null;
+            status = OperationResult.OperationStatus.SUCCESS;
         } else {
             result = getSingleInfo(id);
+            status = (result != null) ? OperationResult.OperationStatus.SUCCESS : OperationResult.OperationStatus.FAILED;
             root = (CustomTreeItem) this.treeItems.get(id);
         }
         if (result == null) {
-            return null;
+            return OperationResult.create(status, null, null);
         }
-        assert root != null : "Unable to fetch root item";
-        for (TreeItem<ItemRow> child : root.getChildren()) {
+        assert root != null : "Unable to find root item";
+        for(TreeItem<ItemRow> child : root.getChildren()) {
             if (child.getValue() != null) {
                 int childId = child.getValue().id();
-                TreeData childData = (recursive) ? getBranchInfo(childId, true) : getSingleInfo(childId);
-                if (childData == null) {
-                    return null;
+                TreeData childData;
+                if (recursive) {
+                    OperationResult<TreeData> childResult = this.getBranchInfo(childId, true);
+                    if (childResult.isFailed()) {
+                        status = OperationResult.OperationStatus.FAILED;
+                        break;
+                    }
+                    childData = childResult.value();
+                } else {
+                    childData = this.getSingleInfo(childId);
+                    if (childData == null) {
+                        status = OperationResult.OperationStatus.FAILED;
+                        break;
+                    }
                 }
-                result.children().add(childData);
+                if (childData != null) {
+                    result.children().add(childData);
+                }
             }
         }
-        return result;
+        return OperationResult.create(status, result, null);
     }
 
     public void startProcessing(int id, UUID responsible, boolean recursive) {
@@ -181,16 +212,17 @@ public class OverviewController {
 
     public void markPending(int id) {
         CustomTreeItem treeItem = this.treeItems.get(id);
-        treeItem.queue();
+        if (treeItem != null) {
+            treeItem.queue();
+        }
     }
 
     public void updateAfterScanImport(ScanLocation newDirectory) {
         logger.debug("Updating overview tree after scan-import");
         int itemId = newDirectory.item().id();
         int parentId = (newDirectory.item().parentId() != null) ? newDirectory.item().parentId() : -1;
-        Operations operation = Operations.REBUILD_BRANCH;
         int target;
-        if (this.treeItems.get(itemId) != null || parentId == -1) {
+        if (this.treeItems.get(itemId) != null) {
             logger.debug(MessageFormat.format("Item {0} found in tree map, or is base item", itemId));
             target = itemId;
         } else if (this.treeItems.get(parentId) != null) {
@@ -198,9 +230,12 @@ public class OverviewController {
             target = parentId;
         } else {
             logger.debug(MessageFormat.format("Neither item (ID {0}) nor parent (ID {1}) found in tree map", itemId, parentId));
+            this.scheduler.requestOperation(
+                    new TreeOperation.OperationRequest(newDirectory, Operations.REBUILD_BRANCH, this::initBuildProcess)
+            );
             return;
         }
-        this.queueOperation(operation, target, this::initBuildProcess);
+        this.queueOperation(Operations.REBUILD_BRANCH, target, this::initBuildProcess);
     }
 
     public void enableOverview() {
@@ -243,10 +278,13 @@ public class OverviewController {
         this.confirmParent(root);
         if (this.affectedByOperation.get(data.item().id()) == responsible) {
             logger.debug("Item " + data.item().id() + " affected by this operation | Found children: " + data.children().size());
-            root.updateSelf(data.item(), data.scanLocation(), this.scheduler.isPending(data.item().id()));
             this.affectedByOperation.remove(data.item().id());
             HashSet<Integer> seenIds = new HashSet<>();
             HashSet<Integer> displayedChildren = root.getChildrenIds();
+            if (displayedChildren.isEmpty() && !data.children().isEmpty()) {
+                // This item was not previously a parent, but it is now
+                root.getChildren().clear();
+            }
             data.children().forEach(child -> {
                 int childId = child.item().id();
                 seenIds.add(childId);
@@ -263,6 +301,7 @@ public class OverviewController {
                 this.treeItems.remove(id);
                 this.affectedByOperation.remove(id);
             });
+            root.updateSelf(data.item(), data.scanLocation(), this.scheduler.isPending(data.item().id()));
         }
     }
 

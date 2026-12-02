@@ -28,11 +28,18 @@ public class TreeOperationExecutor implements Runnable {
 
     public TreeOperationExecutor(TreeOperation operation, TreeData data, Consumer<UUID> next) {
         this.operation = operation;
-        this.data = data;
+        if (data != null) {
+            this.data = data;
+        } else {
+            IItemInformation affected = operation.affectedItem();
+            ScanLocation scan = (affected instanceof ScanLocation) ? (ScanLocation) affected : null;
+            ItemRow item = affected.getItem();
+            this.data = new TreeData(item, scan, new ArrayList<TreeData>(), null, null);
+        }
         this.db = MainApplication.getDbInstance();
         this.treeDataMap = new HashMap<>();
         this.next = next;
-        translateTreeData(data);
+        translateTreeData(this.data);
     }
 
     @Override

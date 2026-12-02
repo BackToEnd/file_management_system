@@ -76,7 +76,6 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
     public void queue() { setItemStatus(TreeItemStatus.PENDING); }
     public void ready() { setItemStatus(TreeItemStatus.READY); }
 
-    // FIXME: everything
     public void updateSelf(ItemRow newItem, ScanLocation newScan, boolean isPending) {
         super.setValue(newItem);
         this.scanLocation = newScan;
@@ -104,7 +103,6 @@ public class CustomTreeItem extends TreeItem<ItemRow> {
             case LOADING:
                 logger.trace("Tree item is now READY");
                 this.childrenStatus = TreeChildrenStatus.READY;
-                super.getChildren().clear();
                 break;
         }
     }

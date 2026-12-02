@@ -1,6 +1,7 @@
 package com.backtoend.file_management_system.tree;
 
 import com.backtoend.file_management_system.controller.OverviewController;
+import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.util.IExecutorService;
 import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
@@ -12,8 +13,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-// TODO: I am moving away from an "active task" mechanic. OverviewController itself should track what items can currently
-//  be updated and only allow updates on items that are not currently scheduled or updating
 public class TreeOperationScheduler implements IExecutorService {
     private final AppLogger logger = AppLogger.getLogger(TreeOperationScheduler.class);
     private final int MAX_OPERATION_COUNT;
@@ -81,9 +80,9 @@ public class TreeOperationScheduler implements IExecutorService {
                 .map((TreeOperation op) -> {
                     int id = op.itemId();
                     boolean recursive = op.processesRecursively();
-                    TreeData info = this.overview.getBranchInfo(id, recursive);
-                    if (info != null) {
-                        return new OperationCandidate(op, info);
+                    OperationResult<TreeData> opResult = this.overview.getBranchInfo(id, recursive);
+                    if (opResult.isSuccess()) {
+                        return new OperationCandidate(op, opResult.value());
                     }
                     return null;
                 })
@@ -93,7 +92,9 @@ public class TreeOperationScheduler implements IExecutorService {
         if (next != null) {
             logger.debug("Found operation to execute");
             TreeOperation process = next.operation;
-            this.overview.startProcessing(process.itemId(), process.uuid(), process.affectsRecursively());
+            if (next.data != null) {
+                this.overview.startProcessing(process.itemId(), process.uuid(), process.affectsRecursively());
+            }
             this.unQueue(process.uuid());
             this.pool.submit(
                     new TreeOperationExecutor(process, next.data, this::dropExecuted)
@@ -135,7 +136,6 @@ public class TreeOperationScheduler implements IExecutorService {
         return isConsumed;
     }
     private boolean resolveRecursiveAscendants(TreeOperation candidate) {
-        // TODO: Deal with all operations recursively affecting this one's affected item
         if (candidate.affectedItem() == null) {
             logger.info("Skipping candidate; this is a tree-wide operation");
             return false;
