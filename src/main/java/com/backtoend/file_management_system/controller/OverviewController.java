@@ -53,6 +53,12 @@ public class OverviewController {
     private final TreeOperationScheduler scheduler;
     private boolean isFrozen;
 
+    /// Initializes this controller. Sets String bindings for all UI elements to their
+    /// translation keys and defines cell value factories for tree table view columns. Sets the root
+    /// tree table view to a null-value {@link CustomTreeItem}.\
+    /// Note that all cell value factories are designed to work with null-value tree items.
+    /// If a tree item has a null-value, its display name will be shown as "Pending...",
+    /// and a warning will be printed in the logs (for debugging purposes).
     @FXML
     private void initialize() {
         placeholder.textProperty().bind(i.bind("overview.table.placeholder"));
@@ -79,6 +85,13 @@ public class OverviewController {
         treeView.setRoot(new CustomTreeItem());
     }
 
+    // TODO: This defines the tree operation scheduler with a thread count of 1.
+    //  Must be made compatible with user settings.
+    /// Constructor. Creates a new `OverviewController` instance, fetching the
+    /// {@link Database} singleton from {@link MainApplication}, creates a
+    /// {@link TreeOperationScheduler} with a fixed thread pool of 1, and defines
+    /// {@link #treeItems} and {@link #affectedByOperation} maps. Sets
+    /// {@link #isFrozen} to `false`.
     public OverviewController() {
         this.db = MainApplication.getDbInstance();
         this.treeItems = new HashMap<>();
@@ -87,12 +100,26 @@ public class OverviewController {
         this.isFrozen = false;
     }
 
+    /// Fetches the `TreeOperationScheduler` instance; relevant for application shutdown.
+    /// @return the operation scheduler
     public TreeOperationScheduler scheduler() {
         return this.scheduler;
     }
 
     // === Build Operations === \\
+
+    // TODO: Shouldn't this be a DB fetch?
+    /// Checks if the ID of `potentialChild` is a direct or recursive descendant of the
+    /// ID `beingProcessed`.
+    /// @param beingProcessed ID of an item that might be a parent or ascendant of the other
+    /// @param potentialChild ID of an item that might be a child or descendant of the other
+    /// @return `true` if `beingProcessed` is an ancestor of `potentialChild`, otherwise `false`
+    /// @throws AssertionError if the potential child or any of its ascendants
+    /// cannot be found in {@link #treeItems}.
     public boolean isDescendantOf(int beingProcessed, int potentialChild) {
+        if (!this.treeItems.containsKey(beingProcessed)) {
+            return false;
+        }
         CustomTreeItem cursor = treeItems.get(potentialChild);
         assert cursor != null : "Child ID not registered in item tree map";
         Integer parentId = cursor.getValue().parentId();
@@ -106,26 +133,38 @@ public class OverviewController {
         }
         return parentId != null;
     }
+
+    // TODO: Shouldn't this be a DB fetch?
+    /// Checks if the ID of `potentialChild` is a direct descendant of the ID `beingProcessed`.
+    /// @param beingProcessed ID of an item that might be the parent of the other
+    /// @param potentialChild ID of an item that might be a child of the other
+    /// @return `true` if `beingProcessed` is the parent of `potentialChild`
+    /// @throws AssertionError if the child item cannot be found in {@link #treeItems}.
     public boolean isDirectChildOf(int beingProcessed, int potentialChild) {
+        if (!this.treeItems.containsKey(beingProcessed)) {
+            return false;
+        }
         CustomTreeItem cursor = treeItems.get(potentialChild);
         assert cursor != null : "Child ID not registered in item tree map";
         return cursor.getValue().parentId() == beingProcessed;
     }
-    public boolean exists(int beingProcessed) {
-        return treeItems.get(beingProcessed) != null;
-    }
-    public boolean matchTreeItemStatus(CustomTreeItem.TreeItemStatus status, int id) {
-        return treeItems.get(id).getItemStatus() == status;
-    }
-    public boolean reloadIncludesChildren(int id) {
-        return treeItems.get(id).reloadIncludesChildren();
-    }
+
+    /// Updates the UUID of an operation that now owns the state of a tree item.
+    /// @param id the ID of the item owned by this operation
+    /// @param newStateOwner the UUID of the operation now owning the item's state
+    /// @throws AssertionError if the passed ID cannot be found in {@link #treeItems}.
     public void updateStateOwner(int id, UUID newStateOwner) {
         affectedByOperation.put(id, newStateOwner);
         assert this.treeItems.containsKey(id) : "Tree items does not contain item ID";
         this.treeItems.get(id).process();
     }
 
+    /// Fetches an existing item from {@link #treeItems} and transforms it into
+    /// a `TreeData` object.
+    /// @param id ID of the item
+    /// @return all information about the item with the provided ID, or `null`
+    /// if the item is currently being processed.
+    /// @throws AssertionError if `treeItems` does not contain an item with this ID
     public TreeData getSingleInfo(int id) {
         CustomTreeItem item = this.treeItems.get(id);
         assert item != null : "getSingleInfo was given an unknown ID";
@@ -137,6 +176,17 @@ public class OverviewController {
         );
     }
 
+    /// Fetches information on all descendants (direct or recursive) of the item with the
+    /// provided ID, as well as that item itself.
+    /// @param id the target parent item. -1 to target the root item and thereby the whole tree.
+    /// @param recursive `true` if information should be fetched recursively (the result will contain
+    ///                        children-of-children), `false` if it shouldn't
+    /// @return an `OperationResult` with a status and return value. The `OperationResult` will be `FAILED`
+    /// if any child item or the parent themselves are currently being processed. Even if the result status
+    /// is `SUCCESS`, its value can be `null` if the target item was not found in {@link #treeItems}.
+    /// @throws AssertionError if no operation target can be identified, meaning if the target ID is
+    /// neither -1, missing from {@link #treeItems}, or contained within `treeItems`. Really, this
+    /// method should never throw, but who knows.
     public OperationResult<TreeData> getBranchInfo(int id, boolean recursive) {
         TreeData result;
         CustomTreeItem root;
@@ -184,6 +234,13 @@ public class OverviewController {
         return OperationResult.create(status, result, null);
     }
 
+    /// Marks the item with the provided ID as well as all direct (and optionally recursive)
+    /// children as being processed, also updating their state owner.
+    /// @param id the ID of the target item. -1 to target the root item and thereby the whole tree.
+    /// @param responsible the UUID of the operation responsible; this will become the new state owner.
+    /// @param recursive `true` if the operation recursively affects all children, `false` if
+    ///                        it only affects direct children.
+    /// @throws AssertionError if it is unable to identify the target item.
     public void startProcessing(int id, UUID responsible, boolean recursive) {
         CustomTreeItem root;
         if (id == -1) {
@@ -197,7 +254,61 @@ public class OverviewController {
         markAllProcessing(root, responsible, recursive);
     }
 
-    public void markAllProcessing(CustomTreeItem root, UUID responsible, boolean recursive) {
+    /// Marks the item with the given ID as pending
+    /// @param id ID of an item an operation was queued on
+    public void markPending(int id) {
+        CustomTreeItem treeItem = this.treeItems.get(id);
+        if (treeItem != null) {
+            treeItem.queue();
+        }
+    }
+
+    /// Handles the overview tree update after a scan-import has created a new directory.\
+    /// - If the item's ID is found in {@link #treeItems}, the existing item is updated.
+    /// - If the item is a new base item, a new base item (parent ID `null`) is created.
+    /// - If the item's parent is found in `treeItems`, the parent is updated.
+    /// - If none of the above is the case, the item is ignored and will be lazy-loaded automatically later.
+    /// @param newDirectory `ScanLocation` of the newly scanned directory
+    public void updateAfterScanImport(ScanLocation newDirectory) {
+        logger.debug("Updating overview tree after scan-import");
+        int itemId = newDirectory.item().id();
+        int parentId = (newDirectory.item().parentId() != null) ? newDirectory.item().parentId() : -1;
+        int target;
+        if (this.treeItems.get(itemId) != null) {
+            logger.debug(MessageFormat.format("Item {0} found in tree map, or is base item", itemId));
+            target = itemId;
+        } else if (parentId == -1) {
+            logger.debug(MessageFormat.format("Item {0} is a new base item", itemId));
+            this.scheduler.requestOperation(
+                    new TreeOperation.OperationRequest(newDirectory, Operations.REBUILD_BRANCH, this::initBuildProcess)
+            );
+            return;
+        } else if (this.treeItems.get(parentId) != null) {
+            logger.debug(MessageFormat.format("Parent of item {0} (ID {1}) found in tree map", itemId, parentId));
+            target = parentId;
+        } else {
+            logger.debug(MessageFormat.format("Neither item (ID {0}) nor parent (ID {1}) found in tree map", itemId, parentId));
+            return;
+        }
+        this.queueOperation(Operations.REBUILD_BRANCH, target, this::initBuildProcess);
+    }
+
+    /// Loads or reloads the entire overview tree by queueing a `NUKE` operation, which
+    /// will replace the current tree's root item and rebuild all base items.
+    public void enableOverview() {
+        logger.debug("Attempting to load base overview");
+        this.queueOperation(Operations.NUKE, -1, this::nukeTree);
+    }
+
+    // === Private Helper Methods === \\
+    /// Actually marks all (direct or recursive) descendants of the target item as processing, also applying
+    /// the operation UUID as new state owner to all.
+    /// @param root `CustomTreeItem` representing the root target of an operation. Cannot be `null`.
+    /// @param responsible the UUID of the operation now owning the state of all affected items
+    /// @param recursive `true` if the operation recursively affects all descendants, `false` if it only
+    ///                        affects direct children.
+    /// @throws AssertionError if any child item is somehow not an instance of `CustomTreeItem`
+    private void markAllProcessing(CustomTreeItem root, UUID responsible, boolean recursive) {
         for (TreeItem<ItemRow> child : root.getChildren()) {
             assert child instanceof CustomTreeItem : "Child somehow is not an instance of CustomTreeItem";
             if (child.getValue() != null) {
@@ -210,40 +321,11 @@ public class OverviewController {
         }
     }
 
-    public void markPending(int id) {
-        CustomTreeItem treeItem = this.treeItems.get(id);
-        if (treeItem != null) {
-            treeItem.queue();
-        }
-    }
-
-    public void updateAfterScanImport(ScanLocation newDirectory) {
-        logger.debug("Updating overview tree after scan-import");
-        int itemId = newDirectory.item().id();
-        int parentId = (newDirectory.item().parentId() != null) ? newDirectory.item().parentId() : -1;
-        int target;
-        if (this.treeItems.get(itemId) != null) {
-            logger.debug(MessageFormat.format("Item {0} found in tree map, or is base item", itemId));
-            target = itemId;
-        } else if (this.treeItems.get(parentId) != null) {
-            logger.debug(MessageFormat.format("Parent of item {0} (ID {1}) found in tree map", itemId, parentId));
-            target = parentId;
-        } else {
-            logger.debug(MessageFormat.format("Neither item (ID {0}) nor parent (ID {1}) found in tree map", itemId, parentId));
-            this.scheduler.requestOperation(
-                    new TreeOperation.OperationRequest(newDirectory, Operations.REBUILD_BRANCH, this::initBuildProcess)
-            );
-            return;
-        }
-        this.queueOperation(Operations.REBUILD_BRANCH, target, this::initBuildProcess);
-    }
-
-    public void enableOverview() {
-        logger.debug("Attempting to load base overview");
-        this.queueOperation(Operations.NUKE, -1, this::nukeTree);
-    }
-
-    // === Private Helper Methods === \\
+    /// Configures a newly created tree item. This method should be called exactly once for each
+    /// tree item.\
+    /// It registers the item in {@link #treeItems} and applies an event listener to the item's
+    /// `expandedProperty()` to lazy-load all children once the item is expanded for the first time.
+    /// @param item item to be configured
     private void configureItem(CustomTreeItem item) {
         this.treeItems.put(item.getValue().id(), item);
         item.expandedProperty().addListener(
@@ -258,6 +340,12 @@ public class OverviewController {
         );
     }
 
+    /// Queues a new tree operation based on provided parameters.\
+    /// Will freeze the overview (preventing any further operations from being queued) if the
+    /// queued operation is `NUKE`
+    /// @param operation what kind of operation to queue
+    /// @param targetId ID of the item targeted by this operation
+    /// @param callback what to do when the async operation concludes
     private void queueOperation(Operations operation, int targetId, ITreeOperationCallback callback) {
         if (this.isFrozen) {
             logger.warning("Attempted to queue operation " + operation + "on item " + targetId + " while overview is frozen");
@@ -271,6 +359,14 @@ public class OverviewController {
         );
     }
 
+    /// Updates the tree item contained within the passed `TreeData` object, and traverses all of its children.
+    /// Loaded children that were not contained in the `TreeData` object's children will be removed. Newly discovered
+    /// children will be added.
+    /// @param data the `TreeData` object to update and traverse
+    /// @param responsible the UUID of the responsible operation; if this operation is not
+    ///                    responsible for an item's state anymore, that item will not be altered
+    /// @throws AssertionError if `data` contains a `null`-value {@link ItemRow}, or
+    /// the target {@link CustomTreeItem} cannot be found via ID through {@link #treeItems}
     private void updateAndTraverse(TreeData data, UUID responsible) {
         assert data.item() != null : "Tried to update root element";
         CustomTreeItem root = this.treeItems.get(data.item().id());
@@ -305,6 +401,11 @@ public class OverviewController {
         }
     }
 
+    /// Creates a new tree item for the data contained within `data`, and traverses all of its children.
+    /// If the children contain an item already loaded under another parent, that item will be updated
+    /// and relocated; otherwise child items are newly created.
+    /// @param data the `TreeData` object to create and traverse
+    /// @param responsible the UUID of the responsible operation
     private void createAndTraverse(TreeData data, UUID responsible) {
         assert data.item() != null : "Tried to create root element";
         IItemInformation itemInfo = (data.scanLocation() != null) ? data.scanLocation() : data.item();
@@ -320,6 +421,11 @@ public class OverviewController {
         });
     }
 
+    /// Confirms that an updated tree item still has the correct parent; relevant for
+    /// relocating loaded items after their parent ID changes, and for adding newly
+    /// created items to their parent item.
+    /// @param item either a newly created or recently updated `CustomTreeItem`
+    /// @throws AssertionError if it cannot identify the parent the passed item is supposed to have now
     private void confirmParent(CustomTreeItem item) {
         logger.debug("Confirming parent of item " + item.getValue().display());
         CustomTreeItem currentParent = (CustomTreeItem) item.getParent();
@@ -337,7 +443,9 @@ public class OverviewController {
         }
     }
 
-    // #region Actually building UI things
+    /// Initiates any sort of branch rebuild across the tree, based on the provided `TreeData` object.
+    /// @param data result of a tree building operation's database fetch
+    /// @param responsible the UUID of the responsible operation
     private void initBuildProcess(TreeData data, UUID responsible) {
         logger.debug("Starting new tree building process");
         if (this.treeItems.containsKey(data.item().id())) {
@@ -349,6 +457,9 @@ public class OverviewController {
         }
     }
 
+    /// Initiates a complete rebuild of the tree, consisting only of base items
+    /// @param data result of a tree building operation's base item fetch; contains only children
+    /// @param responsible the UUID of the responsible operation
     private void nukeTree(TreeData data, UUID responsible) {
         logger.info("Tree NUKE initialized - killing all existing items");
         this.treeView.setRoot(new CustomTreeItem());

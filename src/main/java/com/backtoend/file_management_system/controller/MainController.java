@@ -17,6 +17,7 @@ import javafx.stage.Window;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.text.MessageFormat;
+import java.util.function.Consumer;
 
 /// Main controller class. Handles user interactions with main application elements,
 /// initiates relevant processes, maintains all other base UI controllers.
@@ -74,9 +75,9 @@ public class MainController {
         MainController.staticOverview = this.overviewController;
     }
 
-    // TODO: Link scan-import process in Javadoc comment
     /// Initiate the scan-import process.
     /// @param event event created by the import button being pressed
+    /// @see ScanImportService#handleScanImport(Window, Consumer)
     @FXML
     private void onChooseDirectory(ActionEvent event) {
         logger.info("Initiating scan-import sequence");
@@ -84,10 +85,13 @@ public class MainController {
         scanImport.handleScanImport(window, this::updateAfterImport);
     }
 
+    /// Updates the overview tree after a scan-import process concludes
+    /// @param scanLocation scan location obtained through the scan-import process
     private void updateAfterImport(ScanLocation scanLocation) {
         logger.info("Updating overview tree with ID: " + scanLocation.getItem().id());
         this.overviewController.updateAfterScanImport(scanLocation);
     }
+
     // TODO: Make sure this method works with any ongoing background processes
     /// Shut down the application
     @FXML
@@ -95,6 +99,8 @@ public class MainController {
         MainController.terminate();
     }
 
+    /// Shows a test error to verify the error modal works
+    /// @see ErrorHandler
     @FXML
     private void showTestError() {
         try {
@@ -114,13 +120,9 @@ public class MainController {
         }
     }
 
-    /// Begins generating the overview tree after the DB initialization
-    /// completes. Should **not** be called before the initialization finishes.
-    public void enableOverview() {
-        // TODO: Call a method that begins building the overview tree
-    }
-
     // FIXME: Shut down executor services
+    /// Marks the application for termination, awaits ongoing processes to finish,
+    /// and shuts down executor services.
     public static void terminate() {
         MainApplication.getDbInstance().shutdown();
         Task<Boolean> shutDown = MainController.getShutDownTask();

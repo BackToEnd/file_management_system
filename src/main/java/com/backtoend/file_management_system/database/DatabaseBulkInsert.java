@@ -17,17 +17,33 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
+/// Database bulk insertion helper class, primarily used by
+/// {@link com.backtoend.file_management_system.service.ScanImportService}.
+/// @author Rogue049
 public class DatabaseBulkInsert {
+    /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(DatabaseBulkInsert.class);
 
+    /// List of feedback messages collected during this instance's lifecycle
     private final ArrayList<FeedbackMsg> feedback;
+    /// `Database` instance singleton
     private final Database db;
 
+    /// Constructor. Defines the {@link #feedback} field and fetches the {@link Database}
+    /// instance singleton from {@link MainApplication}.
     public DatabaseBulkInsert() {
         this.feedback = new ArrayList<>();
         this.db = MainApplication.getDbInstance();
     }
 
+    /// Inserts a new data set after scanning and importing a previously unknown directory. Properly
+    /// matches the new directory and its content with already discovered items to attach child directories scanned
+    /// before their parent once their parent was scanned.
+    /// @param parent information about the scanned parent directory
+    /// @param settings scan location settings for the parent directory
+    /// @param list all scanned child items
+    /// @return an `OperationResult` with status, obtained scan location of the parent directory, and feedback
+    /// messages
     public OperationResult<ScanLocation> insertNewSet(
             ScannedItem parent, ScanLocation settings, ArrayList<ScannedItem> list
     ) {
@@ -104,6 +120,14 @@ public class DatabaseBulkInsert {
         }
     }
 
+    /// Transforms an existing item into a scan location and bulk-inserts all its children. Properly
+    /// matches all newly scanned children with already discovered items to attach child directories scanned
+    /// after this one was transformed to this parent item.
+    /// @param parent database information of the parent directory
+    /// @param settings scan location settings for the parent directory
+    /// @param list all scanned child items
+    /// @return an `OperationResult` with status, obtained scan location of the parent directory, and feedback
+    /// messages
     public OperationResult<ScanLocation> transformItem(
             ItemRow parent, ScanLocation settings, ArrayList<ScannedItem> list
     ) {
@@ -154,6 +178,13 @@ public class DatabaseBulkInsert {
         }
     }
 
+    /// Updates an existing scan location and bulk-updating all its children, inserting new children and
+    /// marking missing children as disabled. Also deals with existing items now being descendants of this
+    /// directory.
+    /// @param parent database information for the parent directory and scan location
+    /// @param list all scanned child items
+    /// @return an `OperationResult` with status, updated scan location of the parent directory, and feedback
+    /// messages.
     public OperationResult<ScanLocation> rescanPath(
             ScanLocation parent, ArrayList<ScannedItem> list
     ) {

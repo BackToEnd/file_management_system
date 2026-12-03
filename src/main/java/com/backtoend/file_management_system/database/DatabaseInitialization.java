@@ -12,6 +12,8 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/// Database initialization helper class.
+/// @author Rogue049
 public class DatabaseInitialization {
     /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(DatabaseInitialization.class);

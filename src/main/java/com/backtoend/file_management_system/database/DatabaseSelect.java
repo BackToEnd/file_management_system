@@ -26,9 +26,7 @@ public class DatabaseSelect {
             if (result.next()) {
                 id = result.getInt("id");
                 if (result.wasNull()) {
-                    throw new SQLException(
-                            "Attempting to fetch the PK of a record returned NULL"
-                    );
+                    return -1;
                 }
             }
             return id;

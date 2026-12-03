@@ -152,7 +152,7 @@ public class ScanImportService {
                         ));
                         logger.info(dbParent.display());
                         mode = ImportMode.TRANSFORM;
-                        parentItem = dbParent;
+                        parentItem = ItemRow.create((ScannedItem) parentItem, dbParent.id(), dbParent.parentId());
 
                         // Attempting to fetch scan location
                         ScanLocation scanLocation = db.read(conn -> DatabaseSelect.getScanLocationOf(dbParent, conn)).get();

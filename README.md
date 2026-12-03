@@ -1,11 +1,15 @@
-> [!warning] Disclaimer!
-> This tool is still in a relatively early Alpha stage. There are currently no releases available for regular users. Existing code in the Main branch is currently undergoing a massive rewrite in the dedicated Rewrite branch. Main is not currently functional.
-> **When is Main functional again?**
-> The rewrite is approximately 90% complete and only undergoing a few bug fixes and small improvements here and there. I will most likely be merging Rewrite and Main within the next couple of days.
-> **What is the Threads branch?**
-> An unused test branch I created and ditched for Rewrite almost immediately. Pending deletion.
-> **When will there be a release to download?**
-> As soon as Rewrite and Main have been merged, Main is functional again, all major bugs have been fixed, and I've had the chance to test the release on a different system.
+***
+**Disclaimer!**
+This tool is still in a relatively early Alpha stage. There are currently no releases available for regular users. Main is functional again; not much left until the first release will be available!
+**When will there be a release to download?**
+As soon as I've had the chance to implement a small number of core features I consider essential to the functionality of this app, and have had the chance to test whether the releases work as intended on devices that never had Java installed. Progress until first release:
+- [x] Scan-import works as intended
+- [x] Overview tree building is functional
+- [ ] Overview tree is sorted properly instead of relying on sorted DB output
+- [ ] Users can define scan location settings on scan-import
+- [ ] Users can edit scanned files and directories by selecting them from the overview
+- [ ] Basic filters based on existing metadata types
+***
 # What Is This?
 Simply put, this tool is a "file management system". It was made specifically to improve working with related directories and files across multiple disks, drives, and parent directories, to allow users working with such file structures to easily manage and maintain their folder structure.
 That is just one potential use case of this tool though; if you're looking to improve your file management in any way, or want to keep track of files or archives, you might be able to benefit from this tool.
@@ -46,13 +50,15 @@ Here is a full list of concrete features I have planned for this application. So
 #### Additional Ideas:
 **Generic Improvements:**
 - [ ] Duplicate file detection: the application can guess when a newly found directory or file is potentially a duplicate of an existing item, saving you the trouble from manually dealing with renamed items
-- [ ] Storage analytics tools: display statistics about scanned directories, such as folder size, file counts, file extensions/files... possibly also with a nice visual display
 - [ ] Bulk metadata application: select multiple scanned items, define what metadata to apply to all, and let the application do everything in the background while you can do more useful things, instead of having to add metadata to 40 items by hand, one by one
 - [ ] More complex metadata assignment rule systems: assign specific metadata to items based on file type, size, last modified date, what drive they are stored in, etc.
-- [ ] Performing actual file operations: copying, moving, renaming, and deleting actual files on your system - the core features of this app would still work without touching your actual files though
-- [ ] Inspecting the content of ZIP archives
 - [ ] Previewing supported files - such as PDFs and various image formats - directly inside this application
 - [ ] Proper graph visualization of scanned directories: replace the tree table view display with something more aesthetically pleasing, such as an Obsidian-style graph view, or a proper hierarchy tree structure with zoom and panning support
+**Proper File Interactions:**
+- [ ] Storage analytics tools: display statistics about scanned directories, such as folder size, file counts, file extensions/files... possibly also with a nice visual display
+- [ ] Performing actual file operations: copying, moving, renaming, and deleting actual files on your system - the core features of this app would still work without touching your actual files though
+- [ ] Inspecting the content of ZIP archives, extracting ZIP archives, possibly also renaming contents of ZIP archives
+- [ ] Complex file operation pipelines: define chains of file operations (rename, copy, move, create new directory, delete, etc) and apply them to any target. For example: On directory X, first append suffix "(PENDING REVIEW)" to all children, then copy all children into directory Y.
 **Specific Edge Cases:**
 - [ ] Work spaces: similar to Collections, but via dedicated workspace metadata rather than tags and other filters - group together any files that belong to one specific work space; organize work projects and personal files within the same app, but across different workspaces
 - [ ] Importing and exporting organization schemes such as metadata templates, categories, saved queries, workspaces, etc.

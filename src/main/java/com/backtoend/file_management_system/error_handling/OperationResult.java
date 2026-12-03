@@ -5,6 +5,13 @@ import com.backtoend.file_management_system.logging.SourceLocation;
 
 import java.util.ArrayList;
 
+///
+/// @param status
+/// @param value
+/// @param msgs
+/// @param source
+/// @param error
+/// @param <T>
 public record OperationResult<T>(
         OperationStatus status,
         T value,
