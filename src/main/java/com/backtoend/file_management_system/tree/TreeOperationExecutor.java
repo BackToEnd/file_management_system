@@ -145,7 +145,7 @@ public class TreeOperationExecutor implements Runnable {
         } else {
             logger.trace("Item was previously loaded, but does not require children reload");
             children = new ArrayList<>();
-            childrenStatus = original.childrenStatus();
+            childrenStatus = (itemInfo.getItem().hasChildren()) ? TreeChildrenStatus.NOT_LOADED : original.childrenStatus();
             itemStatus = original.itemStatus();
         }
         logger.trace("Finished processing and formatting item " + itemInfo.getItem().id());

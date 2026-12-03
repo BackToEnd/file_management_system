@@ -39,7 +39,7 @@ public class DirectoryHandler {
     }
     public static String escapePath(String path) {
         return path
-                .replace("\\", "\\\\")
+//                .replace("\\", "\\\\")
                 .replace("%", "\\%")
                 .replace("_", "\\_");
     }

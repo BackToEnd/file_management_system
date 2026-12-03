@@ -210,6 +210,7 @@ public class ScanImportService {
 
                 // Attempting to parse directory content
                 ArrayList<ScannedItem> children = dirHandler.parseDirectory(path);
+                dirHandler.setLastDir(path);
                 feedback.add(FeedbackMsg.create(
                         "import.directory.parse.children.success",
                         "call",
