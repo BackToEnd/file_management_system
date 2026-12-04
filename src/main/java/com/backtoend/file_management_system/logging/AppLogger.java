@@ -13,8 +13,9 @@ import java.util.logging.Level;
 /// the custom formatter {@link CompactFormatter}, and has several different log levels
 /// @author Rogue049
 public class AppLogger {
-
+    /// JUL logger instance
     private final java.util.logging.Logger logger;
+    /// Stack walker used to obtain caller class and method
     private static final StackWalker STACK_WALKER = StackWalker.getInstance();
 
     /// Defines a `java.util.logging.Logger` instance that will be utilized by this `AppLogger` instance.\
@@ -54,12 +55,13 @@ public class AppLogger {
         );
     }
 
-    // TODO: Find a fix for lambda expressions related to async processes showing up weird
-    /// Helper function for `getCallerFrame``, which would otherwise have too many conditions to be convenient.\
+    /// Helper function for `getCallerFrame`, which would otherwise have too many conditions to be convenient.\
     /// Filters out whether the passed frame belongs to an internal process that should be ignored as a source.
+    /// This does not include internal Java frames, such as lambda expressions. In order to coherently
+    /// log messages from within lambda expressions, pass a source class and method name into logging methods.
     /// @param frame The frame to be checked
     /// @return `true` if the frame belongs to any internal class (javafx, java, jdk, sun),
-    /// or a relevant logging or record class ({@link AppLogger}, {@link OperationResult}, {@link FeedbackMsg}, {@link ErrorResult}),
+    /// or a relevant logging or record class ({@link AppLogger}, {@link OperationResult}, {@link FeedbackMsg}),
     /// otherwise returns `false`.
     private static boolean isInternalFrame(StackWalker.StackFrame frame) {
         String className = frame.getClassName();
@@ -305,6 +307,11 @@ public class AppLogger {
     // endregion
 
     // region Logging operation results
+
+    /// Logging the content of an operation result. Logging levels wary by result status.
+    /// @param result operation result to log
+    /// @param sourceMethod name of the method that called this one; relevant for callback- and lambda-safe logging
+    /// @param sourceClass name of the class of the method that called this one; relevant for thread-safe logging
     public void result(OperationResult<?> result, String sourceMethod, String sourceClass) {
         // Gathering result source information
         String resultProviderClass = result.source().getEffectiveClassName();
@@ -371,17 +378,31 @@ public class AppLogger {
         }
     }
 
+    /// Logging the content of an operation result. Logging levels wary by result status.
+    /// @param result operation result to log
     public void result(OperationResult<?> result) {
         SourceLocation caller = getCaller();
         result(result, caller.sourceMethod(), caller.getEffectiveClassName());
     }
     // endregion
     // region Logging an array of FeedbackMsgs
+
+    /// Logging a list of feedback messages independently of an operation result
+    /// @param list list of feedback messages
+    /// @param sourceMethod name of the method that called this one; relevant for callback- and lambda-safe logging
+    /// @param sourceClass name of the class of the method that called this one; relevant for thread-safe logging
+    /// @param logMsgs tri-consumer method through which the messages should be logged;
+    ///                should be a method from this class
     public void feedback(ArrayList<FeedbackMsg> list, String sourceMethod, String sourceClass, VariousCallbackInterfaces.IResultLogger<String, String, String> logMsgs) {
         for (FeedbackMsg msg : list) {
             logMsgs.accept(msg.logMsg(), sourceMethod, sourceClass);
         }
     }
+
+    /// Logging a list of feedback messages independently of an operation result
+    /// @param list list of feedback messages
+    /// @param loggingLevel tri-consumer method through which the messages should be logged;
+    ///                     should be a method from this class
     public void feedback(ArrayList<FeedbackMsg> list, VariousCallbackInterfaces.IResultLogger<String, String, String> loggingLevel) {
         SourceLocation source = getCaller();
         feedback(

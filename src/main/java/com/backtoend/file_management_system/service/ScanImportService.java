@@ -22,30 +22,65 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 
+// TODO: way too many things:
+//  - this thing can only support one active import at a time
+//  - this thing does not properly deal with application shut-downs at all
+//  - this thing does not seem to utilize timeout mechanics for anything either
+/// Scan-Import service class. Maintains the entire scan-import workflow.
+/// Only one instance of this class should exist at a time.
+/// @author Rogue049
 public class ScanImportService {
+    /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(ScanImportService.class);
+    /// How many times an async task may be reattempted before quitting and throwing
     private static final int UNTIL_TIMEOUT = 5;
+    /// `I18n` instance
     private final I18n i = I18n.getInstance();
+    /// `Database` singleton instance
     private final Database db = MainApplication.getDbInstance();
+    /// `DirectoryHandler` singleton instance
     private final DirectoryHandler dirHandler = MainApplication.getDirHandler();
+    /// `CompletableFuture` relevant for process shutdown. Will be completed as soon
+    /// as this process can shut down.
     private final CompletableFuture<Void> shutdownCompleted = new CompletableFuture<>();
-
+    /// Availability status; new scans can only be initiated if the status is `AVAILABLE`.
     private volatile AvailabilityStatus status = AvailabilityStatus.AVAILABLE;
+    /// Counter of how many times an async task has been reattempted. If it exceeds {@link #UNTIL_TIMEOUT},
+    /// the task is not attempted anymore and an error is displayed.
     private volatile int untilTimeout = 0;
+    /// Whether a new scan-import can be processed; will be `false` if the process is or has shut down
     private boolean acceptingImports = true;
+    /// Tracks information on the parent directory being processed
     private IItemInformation parentItem;
+    /// Tracks information on the parent directory's scan location settings
     private ScanLocation settings;
+    /// Tracks import mode
     private ImportMode mode;
+    /// Tracks feedback messages
     private ArrayList<FeedbackMsg> feedback;
+    /// Tracks what to do with the final result
     private Consumer<ScanLocation> callback;
+    /// Tracks whether an import is currently ongoing; relevant for shutting down
     private CompletableFuture<Void> activeImport;
+    /// Where the scan-import windows (directory chooser + import preview) should be displayed
     private Window window;
 
+    /// Enum tracking all possible import modes:
+    /// - `NEW`: this directory is not yet known to the DB
+    /// - `TRANSFORM`: this directory is known as an item, but not as a scan location
+    /// - `RESCAN`: this directory is already a known scan location
+    /// @author Rogue049
     enum ImportMode {
         NEW,
         TRANSFORM,
         RESCAN
     }
+    /// Enum tracking all possible availability states of this service:
+    /// - `AVAILABLE`: this service is ready to accept new scan-import processes
+    /// - `BUSY`: this service is currently busy and cannot accept new scan-import processes
+    /// - `SHUTTING_DOWN`: this service is currently shutting down and unable to accept new scan-import processes
+    /// - `OFFLINE`: this service has shut down completely
+    /// @author Rogue049
     enum AvailabilityStatus {
         AVAILABLE,
         BUSY,
@@ -53,6 +88,9 @@ public class ScanImportService {
         OFFLINE
     }
 
+    /// Is supposed to handle service shutdown, no idea whether that is in any way implemented anywhere else though.\
+    /// The entire shutdown process has to be redone anyway.
+    /// @return a CompletableFuture representing when this service has shut down
     public CompletableFuture<Void> shutdown() {
         this.acceptingImports = false;
         status = AvailabilityStatus.SHUTTING_DOWN;
@@ -62,6 +100,10 @@ public class ScanImportService {
         return this.activeImport;
     }
 
+    /// Initiates a new scan-import process. I will properly comment how this works after
+    /// reworking this process to be more coherent, and easier to shut down.
+    /// @param window where scan-import-related windows are supposed to be shown
+    /// @param callback what to do after the scan-import process concludes
     public void handleScanImport(Window window, Consumer<ScanLocation> callback) {
         // Checking if a scan is currently in progress
         if (!acceptingImports && this.status != AvailabilityStatus.AVAILABLE) {
@@ -117,11 +159,17 @@ public class ScanImportService {
     }
 
     // === Private Helper Methods === \\
+
+    /// Opens a directory chooser and returns the path selected by the user.
+    /// @return either the user's selection, or `null` if the process was canceled
+    /// without any user input
     private String openDirectoryChooser() {
         FileExplorerController fExCon = new FileExplorerController();
         return fExCon.openDirectoryChooser(window);
     }
 
+    /// Asynchronously fetches the content of the given directory
+    /// @param path user selected path to scan
     private void getDirectoryInfo(String path) {
         logger.info("Starting directory parsing");
         feedback.add(FeedbackMsg.create(
@@ -253,6 +301,11 @@ public class ScanImportService {
         thread.start();
     }
 
+    // TODO: does not work with recursive scans. The user should be able to
+    //  define scan location settings before scanning anything.
+    /// Shows an import preview, allowing the user to go forward with the input,
+    /// or reject and abort.
+    /// @param list all discovered child items
     private void showOverview(ArrayList<ScannedItem> list) {
         feedback.add(FeedbackMsg.create("import.preview.initiated"));
         String suffix = mode.toString().toLowerCase();
@@ -277,6 +330,8 @@ public class ScanImportService {
         dbBulkWrite(list);
     }
 
+    /// Inserts all obtained items (parent and children) into the database
+    /// @param list all discovered child items
     private void dbBulkWrite(ArrayList<ScannedItem> list) {
         logger.info("Creating task for import mode: " + mode);
         DatabaseBulkInsert insert = new DatabaseBulkInsert();
@@ -336,6 +391,11 @@ public class ScanImportService {
         thread.start();
     }
 
+    /// Creates a Task to insert children of a newly discovered directory.
+    /// @param list all discovered child items
+    /// @param insert bulk-insert helper class instance
+    /// @return the created Task. The task is not yet configured, and what it does on success,
+    /// cancellation, and failure is not yet defined.
     private Task<OperationResult<ScanLocation>> getNewInsertTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
@@ -351,6 +411,12 @@ public class ScanImportService {
             }
         };
     }
+
+    /// Creates a Task to insert children of known item, which is transformed into a scan location.
+    /// @param list all discovered child items
+    /// @param insert bulk-insert helper class instance
+    /// @return the created Task. The task is not yet configured, and what it does on success,
+    /// cancellation, and failure is not yet defined.
     private Task<OperationResult<ScanLocation>> getTransformTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
@@ -366,6 +432,12 @@ public class ScanImportService {
             }
         };
     }
+
+    /// Creates a Task to insert or update children of a known scan location.
+    /// @param list all discovered child items
+    /// @param insert bulk-insert helper class instance
+    /// @return the created Task. The task is not yet configured, and what it does on success,
+    /// cancellation, and failure is not yet defined.
     private Task<OperationResult<ScanLocation>> getRescanTask(
             ArrayList<ScannedItem> list, DatabaseBulkInsert insert
     ) {
@@ -382,6 +454,9 @@ public class ScanImportService {
         };
     }
 
+    /// Defines what to do when a scan-import process completes under any circumstances
+    /// (due to a critical failure or success). Completes and clears {@link #activeImport},
+    /// and updates its status.
     private void onCompletion() {
         this.activeImport.complete(null);
         this.activeImport = null;
@@ -394,6 +469,12 @@ public class ScanImportService {
     }
 
     // Error-handling
+
+    /// Displays an error modal via {@link com.backtoend.file_management_system.error_handling.ErrorHandler}.
+    /// @param msgs a list of feedback messages to display on the modal
+    /// @param header error header translation key
+    /// @param body error body translation key
+    /// @param isFatal `true` if the error should terminate the application, otherwise `false`
     private void handleError(ArrayList<FeedbackMsg> msgs, String header, String body, boolean isFatal) {
         logger.warning("An error was encountered and is now being handled. Printing all collected messages:");
         logger.feedback(msgs, logger::error);
@@ -402,6 +483,12 @@ public class ScanImportService {
         String bodyText = (body != null) ? i.get(body) : null;
         MainApplication.getErrorHandler().showOperationResult(headerText, bodyText, window, result, isFatal);
     }
+
+    /// Displays an error modal via {@link com.backtoend.file_management_system.error_handling.ErrorHandler}.
+    /// @param msgs a list of feedback messages to display on the modal
+    /// @param key translation key of error header and body. '.header' and '.body' will be appended
+    ///            to the key before it is translated.
+    /// @param isFatal `true` if the error should terminate the application, otherwise `false`
     private void handleError(ArrayList<FeedbackMsg> msgs, String key, boolean isFatal) {
         String header = key + ".header";
         String body = key + ".body";

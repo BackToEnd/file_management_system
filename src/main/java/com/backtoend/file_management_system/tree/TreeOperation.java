@@ -5,6 +5,15 @@ import com.backtoend.file_management_system.model.IItemInformation;
 
 import java.util.UUID;
 
+/// Record class tracking information on queued or ongoing tree operation
+/// @param affectedItem either {@link com.backtoend.file_management_system.model.ScanLocation} or {@link com.backtoend.file_management_system.model.ItemRow}
+///                     of the target item
+/// @param priority priority of this operation
+/// @param scope operation scope
+/// @param operation what operation to execute
+/// @param uuid operation UUID; all operations can be identified through this
+/// @param callback what to do when the operation concludes
+/// @author Rogue049
 public record TreeOperation(
         IItemInformation affectedItem,
         Priority priority,
@@ -13,11 +22,24 @@ public record TreeOperation(
         UUID uuid,
         ITreeOperationCallback callback
 ) {
+    /// Record class storing information on an operation request.
+    /// @param affectedItem either {@link com.backtoend.file_management_system.model.ScanLocation} or {@link com.backtoend.file_management_system.model.ItemRow}
+    ///                     of the target item
+    /// @param operation what operation to execute
+    /// @param callback what to do when the operation concludes
+    /// @author Rogue049
     public record OperationRequest(
             IItemInformation affectedItem,
             Operations operation,
             ITreeOperationCallback callback
     ) {}
+
+    /// Enum defining all operation priorities:
+    /// - `REBUILD`: priority of 0, which is the highest priority. This operation affects the entire tree.
+    /// - `RESCAN`: priority of 1. Affects one "starting item" and all of its children, direct or recursive.
+    /// - `TRANSFORM`: priority of 2. Affects one "target item" and all of its direct children.
+    /// - `LOAD`: priority of 3, which is the lowest priority. Lazy-loads the previously unloaded children of the target.
+    /// @author Rogue049
     public enum Priority {
         REBUILD (0),
         RESCAN (1),
@@ -31,6 +53,13 @@ public record TreeOperation(
             return this.priority;
         }
     }
+
+    /// Enum defining all operation scopes:
+    /// - `TREE`: scope of 0, which is the widest scope. This operation affects the entire tree.
+    /// - `ALL_DESCENDANTS`: scope of 1. Recursively affects all descendants.
+    /// - `DIRECT_CHILDREN`: scope of 2. Affects direct children only.
+    /// - `NONEXISTENT_CHILDREN`: scope of 3, which is the narrowest scope. Lazy-loads previously unloaded children.
+    /// @author Rogue049
     public enum Scope {
         TREE (0),
         ALL_DESCENDANTS (1),
@@ -40,6 +69,16 @@ public record TreeOperation(
         Scope(int priority) { this.priority = priority; }
         public int getPriority() { return this.priority; }
     }
+
+    /// Enum defining all possible operations that can be performed:
+    /// - `NUKE`: operation priority of 0, which is the highest priority. Rebuilds the entire tree from the root,
+    /// does not retain expansion states.
+    /// - `REBUILD_TREE`: operation priority of 1. Rebuilds the entire tree, but retains expansion states.
+    /// - `RECURSIVE_REBUILD`: operation priority of 2. Recursively rebuilds an entire branch.
+    /// - `REBUILD_BRANCH`: operation priority of 3. Rebuilds the target's direct children.
+    /// - `LOAD_CHILDREN`: operation priority of 4. Lazy-loads the children of the target.
+    /// - `TRANSFORM_SELF`: operation priority of 5, which is the lowest priority. Updates only the target item.
+    /// @author Rogue049
     public enum Operations {
         NUKE (0),
         REBUILD_TREE (1),
@@ -51,11 +90,19 @@ public record TreeOperation(
         Operations(int priority) { this.priority = priority; }
         public int getPriority() { return this.priority; }
     }
+
+    /// Tree operation callback interface that applies an update with all obtained data to the overview tree.
+    /// @author Rogue049
+    @FunctionalInterface
     public interface ITreeOperationCallback {
         void update(TreeData result, UUID responsible);
     }
 
     // === Methods === \\
+
+    /// Creates a `TreeOperation` from an `OperationRequest`.
+    /// @param request requested operation
+    /// @return resulting operation
     public static TreeOperation create(
             OperationRequest request
     ) {
@@ -92,6 +139,9 @@ public record TreeOperation(
         );
     }
 
+    /// Shortcut to retrieve the affected item ID
+    /// @return either the ID of the affected item, or -1 if the operation affects the entire tree and
+    /// no {@link com.backtoend.file_management_system.model.ItemRow} was passed.
     public int itemId() {
         return (this.affectedItem != null) ? this.affectedItem.getItem().id() : -1;
     }
@@ -131,6 +181,9 @@ public record TreeOperation(
             }
         };
     }
+
+    /// Determines the maximum scope an ascending operation may have to consume this one.
+    /// @return the maximum scope an operation may have to consume this one, based on {@link #scope}
     public int maxScopeToConsume() {
         return switch (this.scope) {
             case TREE -> {
@@ -144,6 +197,9 @@ public record TreeOperation(
             }
         };
     }
+
+    /// Determines the minimum scope a descending operation may have to be consumed by this one.
+    /// @return the minimum scope an operation may have to be consumed by this one, based on {@link #scope}
     public int minConsumableScope() {
         return switch (this.scope) {
             case TREE -> {

@@ -108,10 +108,11 @@ public class TreeOperationScheduler implements IExecutorService {
         logger.debug("Unable to find executable operation in queue");
     }
 
+    // TODO: what tf is finalizeTreeUpdates()? Did that ever exist?
     private void dropExecuted(UUID operation) {
         logger.info("Concluded operation with UUID " + operation);
         this.currentlyProcessing.remove(operation);
-        this.overview.finalizeTreeUpdates();
+        //this.overview.finalizeTreeUpdates();
     }
 
     private boolean resolveDirectAscendants(TreeOperation candidate) {

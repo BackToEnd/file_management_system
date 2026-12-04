@@ -1,40 +1,174 @@
-[11:09:44.327] [INFO] [file_management_system] > configure: Logger initialized
-[11:09:44.334] [INFO] [file_management_system] > configure: Log directory: logs
-[11:09:44.335] [FINE] [MainApplication] > start: Attempting to load main view FXML file
-[11:09:44.608] [INFO] [Database] > initialize: Database connection established; attempting initialization
-[11:09:44.612] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
-[11:09:44.897] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
-[11:09:44.899] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
-[11:09:45.022] [INFO] [MainController] > initialize: Initiating main application interface
-[11:09:45.420] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
-[11:09:45.420] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
-[11:09:45.421] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
-[11:09:45.421] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
-[11:09:45.421] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
-[11:09:45.421] [FINE] [OverviewController] > enableOverview: Attempting to load base overview
-[11:09:45.454] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: -1
-[11:09:45.455] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
-[11:09:45.455] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Skipping candidate; this is a tree-wide operation
-[11:09:45.455] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
-[11:09:45.455] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
-[11:09:45.456] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
-[11:09:45.457] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
-[11:09:45.458] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
-[11:09:45.465] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
-[11:09:45.470] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
-[11:09:45.471] [INFO] [TreeOperationExecutor] > run: Processing tree-wide operation
-[11:09:45.472] [FINE] [TreeOperationExecutor] > fetchBaseItems: Fetching base items
-[11:09:45.475] [FINE] [Database] > read: Queueing read operation
-[11:09:45.479] [FINE] [DatabaseSelect] > getBaseItems: Result set obtained
-[11:09:45.481] [FINE] [TreeOperationExecutor] > fetchBaseItems: Found 0 base items
-[11:09:45.482] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
-[11:09:45.504] [INFO] [OverviewController] > nukeTree: Tree NUKE initialized - killing all existing items
-[11:09:45.506] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID ddaed9fb-e181-4ffb-9694-1dfabbf63cfd
-[11:09:49.612] [INFO] [MainController] > getShutDownTask: Shut-down initiated; shutting down executor services
-[11:09:49.621] [FINE] [MainController] > call: Awaiting all executor service shutdowns on background thread
-[11:09:49.621] [FINE] [TreeOperationScheduler] > awaitTermination: Operation executor status: Terminated
-[11:09:49.622] [FINEST] [MainController] > call: Shut-down attempt: 0
-[11:09:49.622] [FINE] [Database] > awaitTermination: Read executor status: Terminated
-[11:09:49.622] [FINE] [Database] > awaitTermination: Write executor status: Terminated
-[11:09:49.623] [FINE] [MainController] > call: Database shut down: false
-[11:09:49.624] [INFO] [MainController] > getShutDownTask (success): Successfully shut down all executor services; application shutting down
+[10:09:14.440] [INFO] [file_management_system] > configure: Logger initialized
+[10:09:14.445] [INFO] [file_management_system] > configure: Log directory: logs
+[10:09:14.446] [FINE] [MainApplication] > start: Attempting to load main view FXML file
+[10:09:14.677] [INFO] [Database] > initialize: Database connection established; attempting initialization
+[10:09:14.682] [INFO] [Database] > connect: A connection to the database was requested before the database had been initialized
+[10:09:14.865] [INFO] [DatabaseInitialization] > initiateDb: All tables created or skipped
+[10:09:14.866] [FINE] [DatabaseInitialization] > initiateDb: Attempting to apply column [item] to table [parent]
+[10:09:15.014] [INFO] [MainController] > initialize: Initiating main application interface
+[10:09:15.317] [INFO] [MainController] > handleOperationResult: Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
+[10:09:15.317] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
+[10:09:15.317] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
+[10:09:15.317] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Created all required tables
+[10:09:15.317] [FINE] [MainController] > handleOperationResult: Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
+[10:09:15.318] [FINE] [OverviewController] > enableOverview: Attempting to load base overview
+[10:09:15.340] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: -1
+[10:09:15.342] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[10:09:15.342] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Skipping candidate; this is a tree-wide operation
+[10:09:15.342] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[10:09:15.342] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[10:09:15.342] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[10:09:15.343] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[10:09:15.344] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[10:09:15.349] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[10:09:15.352] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[10:09:15.353] [INFO] [TreeOperationExecutor] > run: Processing tree-wide operation
+[10:09:15.353] [FINE] [TreeOperationExecutor] > fetchBaseItems: Fetching base items
+[10:09:15.355] [FINE] [Database] > read: Queueing read operation
+[10:09:15.360] [FINE] [DatabaseSelect] > getBaseItems: Result set obtained
+[10:09:15.361] [FINE] [TreeOperationExecutor] > fetchBaseItems: Found 0 base items
+[10:09:15.362] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[10:09:15.379] [INFO] [OverviewController] > nukeTree: Tree NUKE initialized - killing all existing items
+[10:09:15.382] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID fa674546-7ff0-43aa-88a2-ee4879edc127
+[10:09:18.354] [INFO] [MainController] > onChooseDirectory: Initiating scan-import sequence
+[10:09:18.355] [INFO] [ScanImportService] > handleScanImport: Initiating scan-import process
+[10:09:18.356] [INFO] [FileExplorerController] > openDirectoryChooser: Initiating directory chooser
+[10:09:21.412] [INFO] [ScanImportService] > getDirectoryInfo: Starting directory parsing
+[10:09:21.417] [INFO] [DirectoryHandler] > parseParent: Getting info on parent path: C:\Users\PeterCon\Desktop
+[10:09:21.434] [INFO] [ScanImportService] > call: Scanned item [Desktop] >> path: C:\Users\PeterCon\Desktop | file type: Folder | last modified at: 2026-11-18T09:31:19.854Z | size on disk: 4.096 | has children: yes
+[10:09:21.436] [FINE] [Database] > read: Queueing read operation
+[10:09:21.446] [INFO] [DirectoryHandler] > parseDirectory: Parsing directory: C:\Users\PeterCon\Desktop
+[10:09:22.591] [WARNING] [ImportController] > getSettings: Scan location information requested, but scan location settings are not yet implemented!
+[10:09:22.591] [INFO] [ScanImportService] > dbBulkWrite: Creating task for import mode: NEW
+[10:09:22.594] [FINE] [ScanImportService] > getNewInsertTask: Started async task
+[10:09:22.594] [INFO] [DatabaseBulkInsert] > insertNewSet: Beginning asynchronously inserting new set
+[10:09:22.595] [FINE] [Database] > read: Queueing read operation
+[10:09:22.596] [FINE] [DatabaseSelect] > reverseEngineerParents: Reverse-engineering parents with path: C:\Users\PeterCon\Desktop\%
+[10:09:22.599] [FINE] [DatabaseSelect] > reverseEngineerParents: Found: {}
+[10:09:22.600] [FINE] [Database] > writeWithTransaction: Queueing write-with-transaction operation
+[10:09:22.601] [FINE] [Database] > lambda$writeWithTransaction$0: Processing async write-with-transaction operation
+[10:09:22.601] [FINE] [Database] > withTransaction: Connection with transaction established
+[10:09:22.602] [FINE] [Database] > withTransaction: Attempting to execute query
+[10:09:22.610] [INFO] [DatabaseBulkInsert] > insertNewSet {db.writeWithTransaction}: Obtained parent ID: 1
+[10:09:22.610] [INFO] [DatabaseBulkInsert] > insertNewSet {db.writeWithTransaction}: Inserted scan location
+[10:09:22.611] [INFO] [DatabaseInsert] > insertChildrenOf: Attempting to format 5 children of parent with ID 1
+[10:09:22.612] [INFO] [DatabaseInsert] > insertChildrenOf: Successfully inserted all children
+[10:09:22.613] [INFO] [DatabaseBulkInsert] > insertNewSet {db.writeWithTransaction}: Inserted child items
+[10:09:22.634] [FINE] [Database] > withTransaction: Committed transaction
+[10:09:22.635] [FINE] [Database] > read: Queueing read operation
+[10:09:22.645] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:22.646] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:22.648] [INFO] [MainController] > updateAfterImport: Updating overview tree with ID: 1
+[10:09:22.648] [FINE] [OverviewController] > updateAfterScanImport: Updating overview tree after scan-import
+[10:09:22.648] [FINE] [OverviewController] > updateAfterScanImport: Item 1 is a new base item
+[10:09:22.649] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 1
+[10:09:22.649] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[10:09:22.649] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 1
+[10:09:22.650] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
+[10:09:22.650] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[10:09:22.650] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[10:09:22.650] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[10:09:22.650] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[10:09:22.651] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 1 pending
+[10:09:22.651] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[10:09:22.651] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[10:09:22.651] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[10:09:22.651] [INFO] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Received operation result from [ScanImportService > dbBulkWrite {task.setOnSucceeded}]: SUCCESS
+[10:09:22.651] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [ScanImportService / handleScanImport] User successfully picked a directory
+[10:09:22.651] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 1
+[10:09:22.651] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [ScanImportService / getDirectoryInfo] Initiated directory parse background task
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [Task {directoryContent} / call] Successfully obtained info on the selected directory
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [Task {directoryContent} / call] Successfully gathered all information on the selected directory from the database
+[10:09:22.652] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 1
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [Task {directoryContent} / call] Successfully read directory content; found 5 child items
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [Task {directoryContent} / setOnSucceeded] Successfully parsed the content of the selected directory
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [ScanImportService / showOverview] Attempting to show import preview
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [DatabaseBulkInsert / insertNewSet] Successfully obtained all descendants (total of 0 items)
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [DatabaseBulkInsert / insertNewSet {db.writeWithTransaction}] Insert parent item and obtained ID 1
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [DatabaseBulkInsert / insertNewSet {db.writeWithTransaction}] Added scan location to parent item
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [DatabaseBulkInsert / insertNewSet {db.writeWithTransaction}] Inserted all child items
+[10:09:22.652] [FINE] [ScanImportService] > dbBulkWrite {task.setOnSuccess}: Message: [DatabaseBulkInsert / insertNewSet] Successfully inserted all items into the database
+[10:09:22.652] [FINE] [Database] > read: Queueing read operation
+[10:09:22.657] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:22.657] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:22.659] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded, but does not require children reload
+[10:09:22.659] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[10:09:22.660] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[10:09:22.660] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
+[10:09:22.660] [FINE] [OverviewController] > initBuildProcess: Unable to find item in tree map: 1
+[10:09:22.662] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:22.662] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID -1
+[10:09:22.663] [FINEST] [OverviewController] > confirmParent: Parent item: NULL
+[10:09:22.665] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID 2d3fe44b-5fde-4a59-938f-d5fdb5c34f70
+[10:09:26.065] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Attempting to resolve direct ascendants of operation affecting item: 1
+[10:09:26.065] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: Found no directly affecting operations in queue map
+[10:09:26.066] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Attempting to resolve indirect/undiscovered connections of existing operations to item: 1
+[10:09:26.066] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: Found no operations with wide enough scope in queue
+[10:09:26.066] [INFO] [TreeOperationScheduler] > requestOperation: Unable to merge candidate with existing operation; queuing new operation
+[10:09:26.066] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Attempting to resolve all descending operations
+[10:09:26.067] [INFO] [TreeOperationScheduler] > resolveAllDescendants: Found no descending operations; proceeding
+[10:09:26.067] [INFO] [TreeOperationScheduler] > queue: Adding candidate to queue
+[10:09:26.067] [INFO] [TreeOperationScheduler] > requestOperation: Marking affected tree item 1 pending
+[10:09:26.067] [INFO] [TreeOperationScheduler] > processNext: Finding next most-relevant tree building operation in queue
+[10:09:26.067] [FINE] [TreeOperationScheduler] > processNext: Found operation to execute
+[10:09:26.068] [INFO] [TreeOperationScheduler] > processNext: Attempted to perform next operation, but queue was empty
+[10:09:26.068] [INFO] [TreeOperationExecutor] > run: Processing operation affecting ID 1
+[10:09:26.068] [FINE] [TreeOperationExecutor] > fetchItemInfo: Fetching info on item 1
+[10:09:26.068] [FINE] [Database] > read: Queueing read operation
+[10:09:26.070] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.071] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.071] [FINEST] [TreeOperationExecutor] > format: Item was previously loaded and required reload of its own children
+[10:09:26.072] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Fetching child info for item 1
+[10:09:26.072] [FINE] [Database] > read: Queueing read operation
+[10:09:26.073] [FINE] [DatabaseSelect] > getChildrenOf: Fetching children of item with ID: 1
+[10:09:26.076] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [2] >> name: desktop.ini | path: C:\Users\PeterCon\Desktop\desktop.ini | display name: desktop.ini | file type: File | last modified: 1.754.994.575.255 | size on disk: 282 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.076] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.076] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [3] >> name: DuckDuckGo.lnk | path: C:\Users\PeterCon\Desktop\DuckDuckGo.lnk | display name: DuckDuckGo.lnk | file type: File | last modified: 1.791.873.932.748 | size on disk: 2.370 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.076] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.077] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [4] >> name: Lumi.lnk | path: C:\Users\PeterCon\Desktop\Lumi.lnk | display name: Lumi.lnk | file type: File | last modified: 1.786.527.005.613 | size on disk: 2.319 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.077] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.078] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [5] >> name: Microsoft Edge.lnk | path: C:\Users\PeterCon\Desktop\Microsoft Edge.lnk | display name: Microsoft Edge.lnk | file type: File | last modified: 1.754.994.578.706 | size on disk: 2.353 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.078] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.079] [FINE] [DatabaseSelect] > getScanLocationOf: Fetching scan location of: Item with ID [6] >> name: SceneBuilder.lnk | path: C:\Users\PeterCon\Desktop\SceneBuilder.lnk | display name: SceneBuilder.lnk | file type: File | last modified: 1.790.329.555.362 | size on disk: 1.207 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.079] [FINE] [DatabaseSelect] > getScanLocationOf: Result set obtained
+[10:09:26.080] [FINEST] [TreeOperationExecutor] > fetchChildrenInfo: Found 5 child items
+[10:09:26.081] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 2
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 3
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 4
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 5
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Item is newly discovered and was not previously loaded
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 6
+[10:09:26.083] [FINEST] [TreeOperationExecutor] > format: Finished processing and formatting item 1
+[10:09:26.083] [INFO] [TreeOperationExecutor] > run: Successfully concluded operation; updating overview
+[10:09:26.089] [FINE] [OverviewController] > initBuildProcess: Starting new tree building process
+[10:09:26.090] [FINE] [OverviewController] > initBuildProcess: Found item in tree map: 1
+[10:09:26.090] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.091] [FINE] [OverviewController] > updateAndTraverse: Item 1 affected by this operation | Found children: 5
+[10:09:26.093] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [2] >> name: desktop.ini | path: C:\Users\PeterCon\Desktop\desktop.ini | display name: desktop.ini | file type: File | last modified: 1.754.994.575.255 | size on disk: 282 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.094] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[10:09:26.094] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.095] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [3] >> name: DuckDuckGo.lnk | path: C:\Users\PeterCon\Desktop\DuckDuckGo.lnk | display name: DuckDuckGo.lnk | file type: File | last modified: 1.791.873.932.748 | size on disk: 2.370 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.095] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[10:09:26.095] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.095] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [4] >> name: Lumi.lnk | path: C:\Users\PeterCon\Desktop\Lumi.lnk | display name: Lumi.lnk | file type: File | last modified: 1.786.527.005.613 | size on disk: 2.319 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.096] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[10:09:26.096] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.096] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [5] >> name: Microsoft Edge.lnk | path: C:\Users\PeterCon\Desktop\Microsoft Edge.lnk | display name: Microsoft Edge.lnk | file type: File | last modified: 1.754.994.578.706 | size on disk: 2.353 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.096] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[10:09:26.097] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.097] [FINE] [OverviewController] > confirmParent: Confirming parent of item Item with ID [6] >> name: SceneBuilder.lnk | path: C:\Users\PeterCon\Desktop\SceneBuilder.lnk | display name: SceneBuilder.lnk | file type: File | last modified: 1.790.329.555.362 | size on disk: 1.207 | status: ACTIVE | parent ID: 1 | is parent: false
+[10:09:26.097] [FINE] [OverviewController] > confirmParent: Item has an invalid parent item; adding child to parent with ID 1
+[10:09:26.097] [FINEST] [OverviewController] > confirmParent: Parent item: Item with ID [1] >> name: Desktop | path: C:\Users\PeterCon\Desktop | display name: Desktop | file type: Folder | last modified: 1.794.994.279.854 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[10:09:26.098] [INFO] [TreeOperationScheduler] > dropExecuted: Concluded operation with UUID c69f2a3c-7532-48f0-bcff-b355f0ad4558
+[10:09:28.266] [INFO] [MainController] > getShutDownTask: Shut-down initiated; shutting down executor services
+[10:09:28.268] [FINE] [MainController] > call: Awaiting all executor service shutdowns on background thread
+[10:09:28.268] [FINE] [TreeOperationScheduler] > awaitTermination: Operation executor status: Terminated
+[10:09:28.268] [FINEST] [MainController] > call: Shut-down attempt: 0
+[10:09:28.269] [FINE] [Database] > awaitTermination: Read executor status: Terminated
+[10:09:28.269] [FINE] [Database] > awaitTermination: Write executor status: Terminated
+[10:09:28.269] [FINE] [MainController] > call: Database shut down: false
+[10:09:28.270] [INFO] [MainController] > getShutDownTask (success): Successfully shut down all executor services; application shutting down

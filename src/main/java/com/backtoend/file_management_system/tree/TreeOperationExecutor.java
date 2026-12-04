@@ -18,15 +18,29 @@ import java.util.function.Consumer;
 import com.backtoend.file_management_system.tree.CustomTreeItem.TreeChildrenStatus;
 import javafx.application.Platform;
 
+/// Runnable executor class used to perform database fetches
+/// relevant to a tree building operation
+/// @author Rogue049
 public class TreeOperationExecutor implements Runnable {
+    /// Logger instance
     private final AppLogger logger = AppLogger.getLogger(TreeOperationExecutor.class);
+    /// What operation this instance is supposed to perform
     private final TreeOperation operation;
+    /// All data relevant to this operation
     private final TreeData data;
+    /// A map between `TreeData` instances and their contained IDs
     private final HashMap<Integer, TreeData> treeDataMap;
+    /// `Database` instance singleton
     private final Database db;
-    private final Consumer<UUID> next;
+    /// This operation's UUID
+    private final Consumer<UUID> uuid;
 
-    public TreeOperationExecutor(TreeOperation operation, TreeData data, Consumer<UUID> next) {
+    /// Constructor. Returns a new `TreeOperationExecutor` based on all arguments.\
+    /// Is capable of dealing with `data` objects where {@link ItemRow} or {@link ScanLocation} are `null`.
+    /// @param operation details on the information to be performed
+    /// @param data all information relevant to this operation
+    /// @param uuid the operation's UUID
+    public TreeOperationExecutor(TreeOperation operation, TreeData data, Consumer<UUID> uuid) {
         this.operation = operation;
         if (data != null) {
             this.data = data;
@@ -38,7 +52,7 @@ public class TreeOperationExecutor implements Runnable {
         }
         this.db = MainApplication.getDbInstance();
         this.treeDataMap = new HashMap<>();
-        this.next = next;
+        this.uuid = uuid;
         translateTreeData(this.data);
     }
 
@@ -58,10 +72,13 @@ public class TreeOperationExecutor implements Runnable {
             logger.info("Successfully concluded operation; updating overview");
             Platform.runLater(() -> { this.operation.callback().update(root, operation.uuid()); });
         }
-        Platform.runLater(() -> this.next.accept(this.operation.uuid()));
+        Platform.runLater(() -> this.uuid.accept(this.operation.uuid()));
     }
 
     // === Private Helper Methods === \\
+    /// Performs a database fetch of all base items
+    /// @return obtained `TreeData` object; everything other than `children` is `null`; `children` contains
+    /// all base items. Returns `null` if the database fetch fails.
     private TreeData fetchBaseItems() {
         logger.debug("Fetching base items");
         try {
@@ -81,6 +98,9 @@ public class TreeOperationExecutor implements Runnable {
         return null;
     }
 
+    /// Performs a database fetch of information regarding this particular item
+    /// @param item what item to fetch information on
+    /// @return either the created `TreeData` object, or `null` if an error was encountered.
     private TreeData fetchItemInfo(TreeData item) {
         logger.debug("Fetching info on item " + item.item().id());
         try {

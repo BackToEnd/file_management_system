@@ -24,7 +24,7 @@ public class ImportController implements IModalController {
     /// Default settings for a newly obtained {@link ScanLocation}.
     private final ScanLocation DEFAULT_SETTINGS = new ScanLocation(
             null, 1, IItemInformation.UpdateMode.MANUAL,
-            IItemInformation.ScanSource.USER_INPUT, 1, IItemInformation.ItemStatus.ACTIVE
+            IItemInformation.ScanSource.USER_INPUT, 0, IItemInformation.ItemStatus.ACTIVE
     );
     @FXML
     private Label tableLabel;
