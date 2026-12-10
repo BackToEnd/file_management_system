@@ -115,6 +115,9 @@ public class TreeOperationExecutor implements Runnable {
         return null;
     }
 
+    /// Performs a database fetch of information regarding all children of this particular item
+    /// @param item whose children to fetch
+    /// @return either the created `ArrayList`, or `null` if an error was encountered
     private ArrayList<TreeData> fetchChildrenInfo(TreeData item) {
         logger.trace("Fetching child info for item " + item.item().id());
         try {
@@ -138,6 +141,11 @@ public class TreeOperationExecutor implements Runnable {
         return null;
     }
 
+    /// Maps `TreeData` instances to their database IDs in {@link #treeDataMap}.
+    /// Ignores the `ItemRow` within `item` if it is `null` (e.g. if this operation
+    /// affects the entire tree and no one starting item is defined), and iterates
+    /// over all children.
+    /// @param item all data collected on affected items
     private void translateTreeData(TreeData item) {
         if (item.item() != null) {
             this.treeDataMap.put(item.item().id(), item);
@@ -145,6 +153,16 @@ public class TreeOperationExecutor implements Runnable {
         item.children().forEach(this::translateTreeData);
     }
 
+    /// Starting point of a recursive tree rebuild based on the target `TreeData` instance.
+    /// Creates a new `TreeData` instance for the passed `itemInfo` (accepts {@link ScanLocation} or {@link ItemRow}).\
+    /// If the item's ID was not known in the original `TreeData` instance, a new instance is created, and children and item
+    /// status defined according to database output.\
+    /// If the item's ID was known and its children are contained within the reload, its children are recursively
+    /// reloaded and its children status updated to `READY`.\
+    /// If the item's ID was known but the item's children are either not present or not reloaded, its children status is
+    /// adjusted based on database output or left as it was; its item status remains.
+    /// @param itemInfo a piece of information obtained from a database fetch
+    /// @return the created `TreeData` instance, of `null` if an error was encountered.
     private TreeData format(IItemInformation itemInfo) {
         TreeData original = this.treeDataMap.get(itemInfo.getItem().id());
         ArrayList<TreeData> children;

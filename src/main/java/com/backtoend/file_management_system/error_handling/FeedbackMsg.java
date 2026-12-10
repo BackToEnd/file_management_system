@@ -30,7 +30,7 @@ public record FeedbackMsg(
     ///             for displaying this message. Do not pass `null` as parameter.
     /// @return `FeedbackMsg` based on all four parameters
     public static FeedbackMsg create(String key, String sourceMethod, String sourceClass, Object... args) {
-        return new FeedbackMsg(key, args, new SourceLocation(sourceClass, sourceMethod));
+        return new FeedbackMsg(key, args, new SourceLocation(sourceClass, sourceMethod, Thread.currentThread().getName()));
     }
 
     /// Shortcut to create feedback messages.\

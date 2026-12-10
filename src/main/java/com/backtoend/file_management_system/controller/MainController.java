@@ -55,8 +55,9 @@ public class MainController {
         this.scanImport = new ScanImportService();
         // Initialization things
         try {
-            MainApplication.getDbInstance()
-                    .initialize(this::databaseInitialized);
+            MainApplication.getDbInstance().initAsync()
+                            .thenAccept(operationResult -> Platform.runLater(() -> databaseInitialized(operationResult)));
+            logger.info("Attempting to initialize DB");
         } catch (SQLException e) {
             logger.error("Encountered a problem during initialization:", e);
         } catch (IOException e) {
@@ -114,7 +115,10 @@ public class MainController {
                 } catch (RuntimeException exception) {
                     ex.addSuppressed(exception);
                     logger.error("Test exception thrown:", ex);
-                    errors.showError(null, null, errorBtn.getScene().getWindow());
+                    ErrorHandler showThis = new ErrorHandler();
+                    showThis.showError(null, null, errorBtn.getScene().getWindow(), false);
+                    MainApplication.getModalEngine().queueModal(showThis)
+                            .thenRun(MainController::terminate);
                 }
             }
         }
@@ -145,6 +149,7 @@ public class MainController {
                     killBtn.getScene().getWindow(), result
             );
         } else if (result.isSuccess()) {
+            MainApplication.getDbInstance().setReady();
             this.overviewController.enableOverview();
         }
     }

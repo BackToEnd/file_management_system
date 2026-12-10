@@ -13,8 +13,12 @@
         </placeholder>
         <columns>
             <TreeTableColumn fx:id="nameCol" prefWidth="350"/>
-            <TreeTableColumn fx:id="typeCol" prefWidth="120"/>
+            <TreeTableColumn fx:id="canonNameCol" prefWidth="350"/>
+            <TreeTableColumn fx:id="typeCol" prefWidth="50"/>
             <TreeTableColumn fx:id="pathCol" prefWidth="330"/>
+            <TreeTableColumn fx:id="modifiedCol" prefWidth="120"/>
+            <TreeTableColumn fx:id="sizeCol" prefWidth="120"/>
+            <TreeTableColumn fx:id="statusCol" prefWidth="140"/>
         </columns>
     </TreeTableView>
 </VBox>

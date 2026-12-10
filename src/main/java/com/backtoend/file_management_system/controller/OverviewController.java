@@ -14,6 +14,7 @@ import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.I18n;
 import com.sun.source.tree.Tree;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TreeItem;
@@ -23,10 +24,7 @@ import com.backtoend.file_management_system.tree.TreeOperation.Operations;
 import com.backtoend.file_management_system.tree.TreeOperation.ITreeOperationCallback;
 
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.UUID;
+import java.util.*;
 
 /// Controller class contained within {@link MainController}.\
 /// Responsible for generating and maintaining the tree overview, as well as
@@ -41,17 +39,35 @@ public class OverviewController {
     @FXML
     private TreeTableColumn<ItemRow, String> nameCol;
     @FXML
+    private TreeTableColumn<ItemRow, String> canonNameCol;
+    @FXML
     private TreeTableColumn<ItemRow, String> typeCol;
     @FXML
     private TreeTableColumn<ItemRow, String> pathCol;
+    @FXML
+    private TreeTableColumn<ItemRow, String> modifiedCol;
+    @FXML
+    private TreeTableColumn<ItemRow, String> sizeCol;
+    @FXML
+    private TreeTableColumn<ItemRow, String> statusCol;
     /// Database singleton instance
     private final Database db;
     /// I18n instance
     private final I18n i = I18n.getInstance();
+    /// Maps database ID to custom tree item
     private final HashMap<Integer, CustomTreeItem> treeItems;
+    /// Maps database IDs to operations affecting the corresponding item
     private final HashMap<Integer, UUID> affectedByOperation;
+    /// Responsible for tree operations for this overview tree
     private final TreeOperationScheduler scheduler;
+    /// If `true`, no operations can be queued because a complete rewrite is currently in place
     private boolean isFrozen;
+    private final Comparator<ItemRow> nameComparator = Comparator.nullsFirst(
+            Comparator.comparing(ItemRow::name, String.CASE_INSENSITIVE_ORDER)
+    );
+    private final Comparator<TreeItem<ItemRow>> defaultComparator = Comparator
+            .comparing(TreeItem<ItemRow>::isLeaf)
+            .thenComparing(TreeItem::getValue, nameComparator);
 
     /// Initializes this controller. Sets String bindings for all UI elements to their
     /// translation keys and defines cell value factories for tree table view columns. Sets the root
@@ -74,15 +90,46 @@ public class OverviewController {
             }
             return new ReadOnlyStringWrapper(cellData.getValue().getValue().displayName());
         });
+        nameCol.setComparator(String.CASE_INSENSITIVE_ORDER);
+        canonNameCol.textProperty().bind(i.bind("overview.table.header.canon"));;
+        canonNameCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().name() : "..."
+        ));
+        canonNameCol.setVisible(false);
         typeCol.textProperty().bind(i.bind("overview.table.header.type"));
         typeCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
                 (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().fileType() : "..."
         ));
+        typeCol.setComparator((i1, i2) -> {
+            boolean firstIsFolder = "Folder".equals(i1);
+            boolean secondIsFolder = "Folder".equals(i2);
+            return Boolean.compare(!firstIsFolder, !secondIsFolder);
+        });
         pathCol.textProperty().bind(i.bind("overview.table.header.path"));
         pathCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
                 (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().path() : "..."
         ));
+        modifiedCol.textProperty().bind(i.bind("overview.table.header.modified"));;
+        modifiedCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().formatLastModified().toString() : "..."
+        ));
+        modifiedCol.setVisible(false);
+        sizeCol.textProperty().bind(i.bind("overview.table.header.size"));;
+        sizeCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().formatSize() : "..."
+        ));
+        sizeCol.setVisible(false);
+        statusCol.textProperty().bind(i.bind("overview.table.header.status"));;
+        statusCol.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(
+                (cellData.getValue().getValue() != null) ? cellData.getValue().getValue().status().toString() : "..."
+        ));
+        statusCol.setVisible(false);
         treeView.setRoot(new CustomTreeItem());
+        treeView.setTableMenuButtonVisible(true);
+        treeView.setSortPolicy(tree -> {
+            defaultSort(tree.getRoot(), defaultComparator);
+            return true;
+        });
     }
 
     // TODO: This defines the tree operation scheduler with a thread count of 1.
@@ -106,7 +153,7 @@ public class OverviewController {
         return this.scheduler;
     }
 
-    // === Build Operations === \\
+    // region === Build Operations === \\
 
     // TODO: Shouldn't this be a DB fetch?
     /// Checks if the ID of `potentialChild` is a direct or recursive descendant of the
@@ -299,8 +346,16 @@ public class OverviewController {
         logger.debug("Attempting to load base overview");
         this.queueOperation(Operations.NUKE, -1, this::nukeTree);
     }
+    // endregion
 
     // === Private Helper Methods === \\
+    private void defaultSort(TreeItem<ItemRow> parent, Comparator<TreeItem<ItemRow>> comparator) {
+        FXCollections.sort(parent.getChildren(), comparator);
+        for (TreeItem<ItemRow> child : parent.getChildren()) {
+            defaultSort(child, comparator);
+        }
+    }
+
     /// Actually marks all (direct or recursive) descendants of the target item as processing, also applying
     /// the operation UUID as new state owner to all.
     /// @param root `CustomTreeItem` representing the root target of an operation. Cannot be `null`.
@@ -455,6 +510,7 @@ public class OverviewController {
             logger.debug("Unable to find item in tree map: " + data.item().id());
             this.createAndTraverse(data, responsible);
         }
+        treeView.sort();
     }
 
     /// Initiates a complete rebuild of the tree, consisting only of base items
@@ -468,5 +524,6 @@ public class OverviewController {
             this.createAndTraverse(item, responsible);
         });
         this.isFrozen = false;
+        treeView.sort();
     }
 }

@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 
 /// Interface implemented by all modal handlers. Contains
 /// methods relevant to all handlers.
@@ -33,6 +34,27 @@ public interface IShowModal {
     /// Gets the {@link FXMLLoader} of the modal controller
     /// @return FXMLLoader
     FXMLLoader getFxmlLoader();
+
+    /// Retrieves the name of the modal. Modal names should be defined within
+    /// any modal handler, but are not relevant to the app's actual functionality.
+    /// They are primarily used for logging.
+    /// @return modal name
+    String getModalName();
+
+    /// Defines how this modal behaves while other modals are being displayed.
+    /// @return `true` if this modal cannot be opened while another modal is
+    /// being displayed, otherwise `false`
+    boolean respectsQueue();
+
+    /// Defines whether this modal may be displayed multiple times simultaneously.
+    /// Does not check how this modal behaves while other modals are open
+    /// @return `true` if this modal may be open two or more times, otherwise
+    /// `false`
+    boolean acceptsOwnDuplicate();
+
+    /// Centralized way for modal handlers to display their modal by
+    /// calling `stage.show()` or `stage.showAndWait()`.
+    void showModal(CompletableFuture<Void> completion, Runnable showNext);
 
     /// Default implementation. Attempts to load an FXML file.
     /// @return FXMLLoader of the file

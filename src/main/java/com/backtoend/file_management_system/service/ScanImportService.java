@@ -274,7 +274,7 @@ public class ScanImportService {
                     "setOnCanceled", "Task {directoryContent}"
                     ));
             logger.result(OperationResult.canceled(
-                    null, feedback, new SourceLocation("Task {directoryContent}", "setOnCancelled")
+                    null, feedback, new SourceLocation("Task {directoryContent}", "setOnCancelled", Thread.currentThread().getName())
             ));
             onCompletion();
         });
@@ -313,21 +313,24 @@ public class ScanImportService {
         String label = "modal.import.preview.label." + suffix;
         PreviewHandler preview = new PreviewHandler();
         preview.showPreview(title, label, list, settings, window);
-        Boolean importStatus = preview.isAccepted();
-        ScanLocation newSettings = preview.getSettings();
-        if (importStatus == null || newSettings == null) {
-            handleError(feedback, "import.preview.error", false);
-            onCompletion();
-            return;
-        }
-        if (!importStatus) {
-            logger.info("User rejected import");
-            onCompletion();
-            return;
-        }
-        settings = newSettings;
-        // Proceeding with the bulk-import
-        dbBulkWrite(list);
+        MainApplication.getModalEngine().queueModal(preview)
+                .thenRun(() -> {
+                    Boolean importStatus = preview.isAccepted();
+                    ScanLocation newSettings = preview.getSettings();
+                    if (importStatus == null || newSettings == null) {
+                        handleError(feedback, "import.preview.error", false);
+                        onCompletion();
+                        return;
+                    }
+                    if (!importStatus) {
+                        logger.info("User rejected import");
+                        onCompletion();
+                        return;
+                    }
+                    settings = newSettings;
+                    // Proceeding with the bulk-import
+                    dbBulkWrite(list);
+                });
     }
 
     /// Inserts all obtained items (parent and children) into the database
@@ -369,7 +372,7 @@ public class ScanImportService {
             if (result.isSuccess()) {
                 callback.accept(task.getValue().value());
                 logger.result(
-                        OperationResult.success(null, feedback, new SourceLocation(this.getClass().getName(), "dbBulkWrite {task.setOnSucceeded}")),
+                        OperationResult.success(null, feedback, new SourceLocation(this.getClass().getName(), "dbBulkWrite {task.setOnSucceeded}", Thread.currentThread().getName())),
                         "dbBulkWrite {task.setOnSuccess}",
                         this.getClass().getName()
                 );

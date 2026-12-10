@@ -1,6 +1,7 @@
 package com.backtoend.file_management_system.model;
 
 import java.time.Instant;
+import java.util.ArrayList;
 
 /// Interface unifying different model classes and providing universal methods to all of them.
 /// @author  Rogue049
@@ -20,12 +21,55 @@ public interface IItemInformation {
     /// @return `ItemRow` instance
     ItemRow getItem();
 
+    /// Abstract method to retrieve the size of a file
+    /// @return file size
+    double size();
+
     /// Default implementation.\
     /// Retrieves the last modified date via {@link #lastModified()} and transforms it into
     /// an `Instant`.
     /// @return properly formated last-modified date
     default Instant formatLastModified() {
         return Instant.ofEpochMilli(lastModified());
+    }
+
+    default String formatSize() {
+        double kByte = size() / 1000;
+        String result;
+        if (kByte >= 1000) {
+            double mByte = kByte / 1000;
+            if (mByte >= 1000) {
+                double gByte = mByte / 1000;
+                result = gByte + " GB";
+            } else {
+                result = mByte + " MB";
+            }
+        } else {
+            result = kByte + " KB";
+        }
+        return result;
+    }
+
+    record RecursiveItemInformation(
+            IItemInformation parentItem, ArrayList<IItemInformation> children
+    ) implements IItemInformation {
+        @Override
+        public String display() {
+            return parentItem.display() + " | Children: " + children.size();
+        }
+
+        @Override
+        public long lastModified() {
+            return parentItem.getItem().lastModified();
+        }
+
+        @Override
+        public ItemRow getItem() {
+            return this.parentItem.getItem();
+        }
+
+        @Override
+        public double size() { return this.parentItem.size(); }
     }
 
     /// Enum defining all possible states an item can have:

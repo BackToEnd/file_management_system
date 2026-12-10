@@ -1,5 +1,6 @@
 package com.backtoend.file_management_system;
 
+import com.backtoend.file_management_system.controller.ModalEngine;
 import com.backtoend.file_management_system.error_handling.ErrorHandler;
 import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
@@ -22,9 +23,10 @@ import java.io.IOException;
  */
 public class MainApplication extends Application {
     private final static AppLogger logger = AppLogger.getLogger(MainApplication.class);
-    private static final Database db = new Database("filesystem.db");
+    private static final Database db = new Database("filesystem.db", 20);
     private static final ErrorHandler errorHandler = new ErrorHandler();
-    private static final DirectoryHandler dirHandler = new DirectoryHandler();
+    private static final DirectoryHandler dirHandler = new DirectoryHandler(2);
+    private static final ModalEngine modals = new ModalEngine();
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -64,6 +66,7 @@ public class MainApplication extends Application {
         return errorHandler;
     }
     public static DirectoryHandler getDirHandler() { return dirHandler; }
+    public static ModalEngine getModalEngine() { return modals; }
     
     public static void main(String[] args) {
         launch();

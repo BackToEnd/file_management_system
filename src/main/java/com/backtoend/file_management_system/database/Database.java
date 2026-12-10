@@ -1,15 +1,11 @@
 package com.backtoend.file_management_system.database;
 
-import com.backtoend.file_management_system.MainApplication;
-import com.backtoend.file_management_system.error_handling.ErrorHandler;
 import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.logging.SourceLocation;
-import com.backtoend.file_management_system.util.IExecutorService;
-import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
+import com.backtoend.file_management_system.util.IRequiresShutdown;
 import javafx.application.Platform;
-import javafx.concurrent.Task;
-import javafx.scene.chart.PieChart;
+import com.backtoend.file_management_system.util.IRequiresShutdown.AvailabilityStatus;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,22 +14,29 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 
 /// Primary database helper class. Manages connections and transactions,
 /// keeps track of database status and initialization, does not perform
 /// SQL queries.
 /// @author Rogue049
-public class Database implements IExecutorService {
+public class Database implements IRequiresShutdown {
     /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(Database.class);
     /// JDBC path of the database file
     private final String dbLocation;
+    private final int maxShutDownTime;
     /// Current database status
     private volatile DbStatus status;
     /// Read executor service; bi-threaded by default, allowing two read operations at the same time.
     private final ExecutorService readExecutor;
     /// Write executor service; single-threaded since SQLite can only perform one write at a time
     private final ExecutorService writeExecutor;
+    /// Availability status of this class
+    private AvailabilityStatus availability;
+    /// Keeps track of when this service has shut down. Will be completed as soon as
+    /// all executors have been shut down.
+    private final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
 
     /// Enum for all possible states the DB can have;
     /// - `NOT_INITIALIZED`: database initialization has not yet been requested
@@ -47,6 +50,11 @@ public class Database implements IExecutorService {
         FAILED
     }
 
+    @FunctionalInterface
+    public interface ISqlQuery<T> {
+        T execute(Connection conn) throws SQLException;
+    }
+
     /// Constructor. Creates a new `Database` instance, defines the path to
     /// the .db file, and attempts to connect. If a connection can be established,
     /// its status will be set to `NOT_INITIALIZED`, and an initialization process
@@ -54,21 +62,39 @@ public class Database implements IExecutorService {
     /// fails, its status will be set to `FAILED`. Status will be set to `READY`
     /// if the initialization process is successful.
     /// @param path name of the database file
-    public Database(String path) {
+    /// @param shutDownTime how much time (in seconds) the database should wait
+    ///                     while shutting down executor services before throwing
+    public Database(String path, int shutDownTime) {
         // Creating data folder if none exists
         Path dbPath = Path.of("data", path);
         this.dbLocation = "jdbc:sqlite:" + dbPath;
         logger.debug("Database is located at: " + this.dbLocation);
-        this.readExecutor = Executors.newFixedThreadPool(2);
-        this.writeExecutor = Executors.newSingleThreadExecutor();
+        this.maxShutDownTime = shutDownTime;
+        ThreadFactory readFactory = Thread.ofPlatform().name("database_read_", 1).factory();
+        this.readExecutor = Executors.newFixedThreadPool(2, readFactory);
+        ThreadFactory writeFactory = Thread.ofPlatform().name("database_write_", 1).factory();
+        this.writeExecutor = Executors.newFixedThreadPool(1, writeFactory);
+        this.status = DbStatus.NOT_INITIALIZED;
+        this.availability = AvailabilityStatus.OFFLINE;
     }
 
-    /// Asynchronously initializes the database through the write executor; this operation should be performed
+    /// Method to adjust the database status from its initial value to `READY`
+    /// after initialization succeeds. If the database cannot succeed, the
+    /// application will terminate. This is necessary because I did not know how
+    /// to set the status from within a completable future created through the
+    /// write executor, if that is possible at all.
+    public void setReady() {
+        this.status = DbStatus.READY;
+        this.availability = AvailabilityStatus.AVAILABLE;
+    }
+
+    /// Asynchronously initializes the database through the write executor;
+    /// this operation should be performed
     /// at the start of the application lifecycle.
     /// @param handle a callback that defines what to do with the result of this operation
     /// @throws SQLException if any SQL operation fails
     /// @throws IOException if the `data` folder at the root of this directory cannot be created
-    public void initialize(VariousCallbackInterfaces.IErrorCallback handle) throws SQLException, IOException {
+    public void initialize(Consumer<OperationResult<?>> handle) throws SQLException, IOException {
         // Creating DB directory if it does not yet exist
         Path dbFolder = Path.of("data");
         Files.createDirectories(dbFolder);
@@ -76,7 +102,7 @@ public class Database implements IExecutorService {
         logger.info("Database connection established; attempting initialization");
         this.status = DbStatus.INITIALIZING;
         DatabaseInitialization init = new DatabaseInitialization(this);
-        CompletableFuture<OperationResult<Void>> result =
+        CompletableFuture<OperationResult<Void>> future =
                 CompletableFuture.supplyAsync(() -> {
                     try (Connection conn = connect()) {
                         return init.initiateDb(conn);
@@ -84,14 +110,44 @@ public class Database implements IExecutorService {
                         throw new CompletionException(e);
                     }
                 }, writeExecutor);
-        result.exceptionally(e -> OperationResult.failed(
+        future.exceptionally(e -> OperationResult.failed(
                 null, null, new SourceLocation(
                         this.getClass().getName(),
-                        "initialize"
+                        "initialize",
+                        Thread.currentThread().getName()
                 ),
                 e
         ));
-        result.thenAccept(operationResult -> Platform.runLater(() -> processInitResult(handle, operationResult)));
+        future.thenAccept(operationResult -> Platform.runLater(() -> processInitResult(handle, operationResult)));
+    }
+
+    /// Asynchronously initializes the database through the write executor. This method
+    /// should be called at the start of the application lifecycle. If initialization
+    /// fails, this application cannot be used and should be terminated.
+    /// @return a `CompletableFuture`, which completes as soon as the database initialization
+    /// finishes, successfully or exceptionally.
+    /// @throws IOException if it cannot create a directory for the database file
+    public CompletableFuture<OperationResult<Void>> initAsync() throws IOException {
+        // Creating DB directory if it does not yet exist
+        Path dbFolder = Path.of("data");
+        Files.createDirectories(dbFolder);
+        // Creating completable future
+        this.status = DbStatus.INITIALIZING;
+        DatabaseInitialization init = new DatabaseInitialization(this);
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = connect()) {
+                logger.info(
+                        "Database connection established; attempting initialization",
+                        "initAsync"
+                );
+                return init.initiateDb(conn);
+            } catch (SQLException e) {
+                throw new CompletionException(e);
+            }
+        }, writeExecutor)
+            .exceptionally(e -> OperationResult.failed(
+                null, null, new SourceLocation(this.getClass().getName(), "initAsync", Thread.currentThread().getName()), e
+        ));
     }
 
     /// Checks the current status of the DB
@@ -107,14 +163,14 @@ public class Database implements IExecutorService {
     /// Shortcut for executing a provided database operation with a database connection;
     /// this method has been made private because {@link #writeExecutor} and {@link #readExecutor}
     /// exist now. All database operations are to be performed through the corresponding methods.
-    /// @see #read(VariousCallbackInterfaces.ISqlQuery)
-    /// @see #writeWithConnection(VariousCallbackInterfaces.ISqlQuery)
+    /// @see #read(ISqlQuery)
+    /// @see #writeWithConnection(ISqlQuery)
     /// @see #writeWithTransaction
     /// @param query database operation to be performed
     /// @return the result of the performed operation
     /// @param <T> datatype returned by the operation
     /// @throws SQLException if any database operation fails
-    private <T> T withConnection(VariousCallbackInterfaces.ISqlQuery<T> query) throws SQLException {
+    private <T> T withConnection(ISqlQuery<T> query) throws SQLException {
         try (Connection conn = this.connect()) {
             return query.execute(conn);
         }
@@ -123,14 +179,14 @@ public class Database implements IExecutorService {
     /// Shortcut for executing a provided database operation with a database transaction;
     /// this method has been made private because {@link #writeExecutor} and {@link #readExecutor}
     /// exist now. All database operations are to be performed through the corresponding methods.
-    /// @see #read(VariousCallbackInterfaces.ISqlQuery)
-    /// @see #writeWithConnection(VariousCallbackInterfaces.ISqlQuery)
-    /// @see #writeWithTransaction(VariousCallbackInterfaces.ISqlQuery)
+    /// @see #read(ISqlQuery)
+    /// @see #writeWithConnection(ISqlQuery)
+    /// @see #writeWithTransaction(ISqlQuery)
     /// @param query database operation to be performed
     /// @return the result of the performed operation
     /// @param <T> datatype returned by the operation
     /// @throws SQLException if any database operation fails
-    private <T> T withTransaction(VariousCallbackInterfaces.ISqlQuery<T> query) throws SQLException {
+    private <T> T withTransaction(ISqlQuery<T> query) throws SQLException {
         try (Connection conn = this.connect()) {
             logger.debug("Connection with transaction established");
             conn.setAutoCommit(false);
@@ -162,7 +218,7 @@ public class Database implements IExecutorService {
     /// @param query a database operation to be performed
     /// @return a completable future of the result returned by the operation
     /// @param <T> datatype returned by the operation
-    public <T> CompletableFuture<T> read(VariousCallbackInterfaces.ISqlQuery<T> query) {
+    public <T> CompletableFuture<T> read(ISqlQuery<T> query) {
         logger.debug("Queueing read operation");
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -180,7 +236,7 @@ public class Database implements IExecutorService {
     /// @param query a database operation to be performed
     /// @return a completable future of the result returned by the operation
     /// @param <T> datatype returned by the operation
-    public <T> CompletableFuture<T> writeWithConnection(VariousCallbackInterfaces.ISqlQuery<T> query) {
+    public <T> CompletableFuture<T> writeWithConnection(ISqlQuery<T> query) {
         logger.debug("Queueing write-with-connection operation");
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -198,7 +254,7 @@ public class Database implements IExecutorService {
     /// @param query a database operation to be performed
     /// @return a completable future of the result returned by the operation
     /// @param <T> datatype returned by the operation
-    public <T> CompletableFuture<T> writeWithTransaction(VariousCallbackInterfaces.ISqlQuery<T> query) {
+    public <T> CompletableFuture<T> writeWithTransaction(ISqlQuery<T> query) {
         logger.debug("Queueing write-with-transaction operation");
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -223,6 +279,38 @@ public class Database implements IExecutorService {
         writeExecutor.shutdown();
     }
     // endregion
+
+    /// Shuts down read and write executor.
+    /// This method should **only** be called if no other service is
+    /// currently shutting down. The database is the **last** service to
+    /// shut down as other service classes such as {@link com.backtoend.file_management_system.service.ScanImportRewrite}
+    /// depend on these executors to be running and available.
+    @Override
+    public void initiateShutdown() {
+        logger.warning("Database shut-down initiated. Shutting down executor services.");
+        readExecutor.shutdown();
+        writeExecutor.shutdown();
+        availability = AvailabilityStatus.SHUTTING_DOWN;
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                boolean readTerminated = readExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
+                boolean writeTerminated = writeExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
+                logger.debug("Read executor: " + ((readTerminated) ? "Terminated" : "Busy"));
+                logger.debug("Write executor: " + ((writeTerminated) ? "Terminated" : "Busy"));
+            } catch (InterruptedException e) {
+                logger.error("Interrupted while awaiting proper executor shut-down:", e);
+                Thread.currentThread().interrupt();
+            }
+            return null;
+        }).whenComplete((result, error) -> {
+            if (error != null) {
+                this.shutdownComplete.completeExceptionally(error);
+            } else {
+                this.shutdownComplete.complete(null);
+                this.availability = AvailabilityStatus.OFFLINE;
+            }
+        });
+    }
 
     /// Asynchronously waits for 10s to check if read and write executors have terminated (10s per
     /// executor).
@@ -251,6 +339,18 @@ public class Database implements IExecutorService {
             return false;
         }
     }
+
+    @Override
+    public CompletableFuture<Void> awaitShutdown() {
+        return this.shutdownComplete;
+    }
+
+    @Override
+    public void forceShutDown() {
+        logger.warning("Database shutdown was forced. Terminating all executors immediately.");
+        readExecutor.shutdownNow();
+        writeExecutor.shutdownNow();
+    }
     // === Private Helper Methods === \\
 
     /// Shortcut to create a database connection. This method should not
@@ -273,12 +373,12 @@ public class Database implements IExecutorService {
     /// successful, otherwise sets the status to `FAILED`.
     /// @param callback callback to process the result of the initialization
     /// @param result result of the initialization process
-    private void processInitResult(VariousCallbackInterfaces.IErrorCallback callback, OperationResult<Void> result) {
+    private void processInitResult(Consumer<OperationResult<?>> callback, OperationResult<Void> result) {
         if (result.isSuccess()) {
             this.status = DbStatus.READY;
         } else {
             this.status = DbStatus.FAILED;
         }
-        callback.handle(result);
+        callback.accept(result);
     }
 }

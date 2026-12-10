@@ -49,9 +49,11 @@ public class AppLogger {
     /// @return {@link SourceLocation} of the caller
     public static SourceLocation getCaller() {
         StackWalker.StackFrame caller = getCallerFrame();
+        String sourceThread = Thread.currentThread().getName();
         return new SourceLocation(
                 caller.getClassName(),
-                caller.getMethodName()
+                caller.getMethodName(),
+                sourceThread
         );
     }
 
@@ -86,7 +88,9 @@ public class AppLogger {
                 Level.INFO,
                 sourceClass,
                 sourceMethod,
-                msg
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                )
         );
     }
     /// Logs a regular info message
@@ -116,7 +120,9 @@ public class AppLogger {
                 Level.WARNING,
                 sourceClass,
                 sourceMethod,
-                msg
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                )
         );
     }
     /// Logs a warning message
@@ -147,7 +153,9 @@ public class AppLogger {
                 Level.SEVERE,
                 sourceClass,
                 sourceMethod,
-                msg,
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                ),
                 error
         );
     }
@@ -201,7 +209,9 @@ public class AppLogger {
                 Level.CONFIG,
                 sourceClass,
                 sourceMethod,
-                msg
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                )
         );
     }
     /// Logs a config message
@@ -232,7 +242,9 @@ public class AppLogger {
                 Level.FINE,
                 sourceClass,
                 sourceMethod,
-                msg,
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                ),
                 error
         );
     }
@@ -287,7 +299,9 @@ public class AppLogger {
                 Level.FINEST,
                 sourceClass,
                 sourceMethod,
-                msg
+                MessageFormat.format(
+                        "[{0}] {1}", Thread.currentThread().getName(), msg
+                )
         );
     }
     /// Logs a trace message
@@ -319,8 +333,8 @@ public class AppLogger {
 
         // Preparing log levels and announcement message
         String announceResultSuffix;
-        VariousCallbackInterfaces.IResultLogger<String, String, String> logAnnouncement;
-        VariousCallbackInterfaces.IResultLogger<String, String, String> logMsg;
+        VariousCallbackInterfaces.ITriConsumer<String, String, String> logAnnouncement;
+        VariousCallbackInterfaces.ITriConsumer<String, String, String> logMsg;
 
         // Identifying logging levels and announcement message
         switch (result.status()) {
@@ -393,7 +407,11 @@ public class AppLogger {
     /// @param sourceClass name of the class of the method that called this one; relevant for thread-safe logging
     /// @param logMsgs tri-consumer method through which the messages should be logged;
     ///                should be a method from this class
-    public void feedback(ArrayList<FeedbackMsg> list, String sourceMethod, String sourceClass, VariousCallbackInterfaces.IResultLogger<String, String, String> logMsgs) {
+    public void feedback(ArrayList<FeedbackMsg> list, String sourceMethod, String sourceClass, VariousCallbackInterfaces.ITriConsumer<String, String, String> logMsgs) {
+        if (list == null) {
+            warning("Unable to log empty feedback message list");
+            return;
+        }
         for (FeedbackMsg msg : list) {
             logMsgs.accept(msg.logMsg(), sourceMethod, sourceClass);
         }
@@ -403,7 +421,7 @@ public class AppLogger {
     /// @param list list of feedback messages
     /// @param loggingLevel tri-consumer method through which the messages should be logged;
     ///                     should be a method from this class
-    public void feedback(ArrayList<FeedbackMsg> list, VariousCallbackInterfaces.IResultLogger<String, String, String> loggingLevel) {
+    public void feedback(ArrayList<FeedbackMsg> list, VariousCallbackInterfaces.ITriConsumer<String, String, String> loggingLevel) {
         SourceLocation source = getCaller();
         feedback(
                 list,

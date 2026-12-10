@@ -3,36 +3,66 @@ package com.backtoend.file_management_system.tree;
 import com.backtoend.file_management_system.controller.OverviewController;
 import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
-import com.backtoend.file_management_system.util.IExecutorService;
+import com.backtoend.file_management_system.util.IRequiresShutdown;
 import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
 
 import java.text.MessageFormat;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadFactory;
 import java.util.stream.Collectors;
 
-public class TreeOperationScheduler implements IExecutorService {
+/// Helper class to queue and perform tree operations asynchronously. This class
+/// is responsible for maintaining the queue, accepting incoming operation requests,
+/// handling their effect on the tree, and initiating operation processing.
+/// @author Rogue049
+/// @see TreeOperationExecutor
+public class TreeOperationScheduler implements IRequiresShutdown {
+    /// Logger instance
     private final AppLogger logger = AppLogger.getLogger(TreeOperationScheduler.class);
+    /// How many operations may be performed concurrently
     private final int MAX_OPERATION_COUNT;
+    /// All currently queued operations
     private final ArrayList<TreeOperation> queue;
+    /// Maps operation UUIDs to the IDs of affected items
     private final HashMap<Integer, Set<UUID>> currentlyQueued;
+    /// Keeps track of which/how many operations are currently being processed
     private final Set<UUID> currentlyProcessing;
+    /// Instance of the owning `OverviewController` instance
     private final OverviewController overview;
+    /// Operation executor service with a fixed thread count
     private final ExecutorService pool;
 
+    /// Record class tracking operation and associated `TreeData` together; mostly
+    /// relevant to {@link java.util.stream.Stream}-related lambda expressions.
+    /// @param operation the operation
+    /// @param data all retrieved information from {@link OverviewController}
+    /// @author Rogue049
     private record OperationCandidate(TreeOperation operation, TreeData data) { }
 
+    /// Constructor. Returns a new `TreeOperationScheduler`. Initiates {@link #queue} as an empty
+    /// {@link ArrayList}, {@link #currentlyProcessing} as an empty {@link HashSet}, and {@link #currentlyQueued}
+    /// as an empty {@link HashMap}, sets {@link #MAX_OPERATION_COUNT} to `threadCount`, and initiates
+    /// {@link #pool} with a fixed thread count of the size `threadCount`.
+    /// @param overview `OverviewController` instance creating this scheduler instance
+    /// @param threadCount how many threads the tree operation executor may use. Note that {@link com.backtoend.file_management_system.database.Database}
+    ///                    should have at least one more read threads than this scheduler has executor threads, otherwise tree building
+    ///                    operations might block scan-imports from reading.
     public TreeOperationScheduler(OverviewController overview, int threadCount) {
         this.queue = new ArrayList<>();
         this.currentlyProcessing = new HashSet<>();
         this.currentlyQueued = new HashMap<>();
         this.overview = overview;
         this.MAX_OPERATION_COUNT = threadCount;
-        this.pool = Executors.newFixedThreadPool(threadCount);
+        ThreadFactory factory = Thread.ofPlatform().name("tree_builder_", 1).factory();
+        this.pool = Executors.newFixedThreadPool(threadCount, factory);
     }
 
+    /// Implementation of interface method; instantly shuts down {@link #pool}, canceling all ongoing database
+    /// fetches.\
+    /// This method should only be called at application shut-down.
+    /// @return always `true`
     @Override
     public boolean awaitTermination() {
         this.pool.shutdownNow();
@@ -40,6 +70,11 @@ public class TreeOperationScheduler implements IExecutorService {
         return true;
     }
 
+    /// Allows other components to queue tree building operations by passing
+    /// an `OperationRequest`. Incoming requests are always applied, but only queued if they cannot be
+    /// consumed by an existing operation.
+    /// @param request an operation request
+    /// @see TreeOperation
     public void requestOperation(TreeOperation.OperationRequest request) {
         TreeOperation candidate = TreeOperation.create(request);
         boolean resolvedDirectly = resolveDirectAscendants(candidate);
@@ -58,11 +93,24 @@ public class TreeOperationScheduler implements IExecutorService {
         this.processNext();
     }
 
+    /// Provides a way for {@link OverviewController} to check whether a tree item
+    /// still has an operation pending in the queue.
+    /// @param id ID of an item
+    /// @return `true` if the item is contained within {@link #currentlyQueued}, otherwise `false`
     public boolean isPending(int id) {
         return this.currentlyQueued.containsKey(id);
     }
 
     // === Private Helper Methods === \\
+    /// Identifies the next operation to process. Returns if either {@link #queue} is empty, or {@link #currentlyProcessing}
+    /// contains as many UUIDs as specified by {@link #MAX_OPERATION_COUNT}.\
+    /// If a new operation can be processed, it first sorts the queue by operation priority (lowest to highest),
+    /// then attempts to fetch information on the target item from `OverviewController` and transforms the result
+    /// either into an {@link OperationCandidate}, or `null` if the operation would affect items that are currently
+    /// already being processed. It then processes the first result that is not null and calls itself
+    /// to fill up {@link #pool}, or returns if no operation could be found.\
+    /// It is important to call this method whenever an operation is queued, and whenever one concludes -
+    /// otherwise processing can get stuck.
     private void processNext() {
         if (this.queue.isEmpty() || this.currentlyProcessing.size() == MAX_OPERATION_COUNT) {
             logger.info(MessageFormat.format(
@@ -109,12 +157,25 @@ public class TreeOperationScheduler implements IExecutorService {
     }
 
     // TODO: what tf is finalizeTreeUpdates()? Did that ever exist?
+    /// This method is to be called whenever an operation concludes, regardless of success. It removes the
+    /// operation's UUID from {@link #currentlyProcessing} and should also finalize tree updates, even
+    /// though this is not yet implemented. See TODO above.
+    /// @param operation the UUID of the operation that concluded
     private void dropExecuted(UUID operation) {
         logger.info("Concluded operation with UUID " + operation);
         this.currentlyProcessing.remove(operation);
         //this.overview.finalizeTreeUpdates();
     }
 
+    /// Compares the given operation candidate against all operations queued on the target specified
+    /// by `candidate`.\
+    /// First, any affecting UUIDs are fetched from {@link #currentlyQueued}. The corresponding operations
+    /// are then retrieved from {@link #queue} and further filtered by whether their scope suffices to consume
+    /// the candidate. For each remaining operation, {@link #consumeDescendant(TreeOperation, TreeOperation)} is
+    /// attempted, and `candidate` marked as consumed if possible.\
+    /// This method itself is not responsible for un-queueing consumed operations; `consumeDescendants()` is.
+    /// @param candidate an operation candidate
+    /// @return `true` if the candidate was consumed, otherwise `false`
     private boolean resolveDirectAscendants(TreeOperation candidate) {
         int effectiveId = candidate.itemId();
         logger.info("Attempting to resolve direct ascendants of operation affecting item: " + effectiveId);
@@ -137,6 +198,17 @@ public class TreeOperationScheduler implements IExecutorService {
         }
         return isConsumed;
     }
+
+    /// Compares the given operation candidate against all potential recursive ascendants
+    /// affecting the target specified by `candidate`.\
+    /// Tree-wide operations are ignored by this method as they are not considered to be affected by recursive ascendants;
+    /// they affect item ID `-1` and, if a tree-wide operation was queued, would have been resolved by {@link #resolveDirectAscendants(TreeOperation)}.\
+    /// First, a set of potential ascendants with sufficient scope to consume `candidate` are selected from {@link #queue}. All retrieved
+    /// operations are then iterated over and {@link OverviewController#isDescendantOf(int, int)} and {@link OverviewController#isDirectChildOf(int, int)}
+    /// are used to verify whether `candidate` is a descendant of the retrieved operation. If this is the case for any operation,
+    /// {@link #consumeDescendant(TreeOperation, TreeOperation)} is called on `candidate` and the identified operation.
+    /// @param candidate an operation candidate
+    /// @return `true` if the candidate was consumed, otherwise `false`
     private boolean resolveRecursiveAscendants(TreeOperation candidate) {
         if (candidate.affectedItem() == null) {
             logger.info("Skipping candidate; this is a tree-wide operation");
@@ -171,6 +243,14 @@ public class TreeOperationScheduler implements IExecutorService {
         }
         return isConsumed;
     }
+
+    /// Compares the given operation candidate against all potential descendants and attempts
+    /// to consume any eligible descendants.\
+    /// First, all operations with a scope `candidate` can consume are filtered from {@link #queue} and iterated over,
+    /// using {@link OverviewController#isDescendantOf(int, int)} and {@link OverviewController#isDirectChildOf(int, int)} to
+    /// check if `candidate` can consume them. If `candidate` can consume any potential descendant, {@link #consumeDescendant(TreeOperation, TreeOperation)}
+    /// is called to confirm if the descendant is consumed.
+    /// @param candidate an operation candidate
     private void resolveAllDescendants(TreeOperation candidate) {
         logger.info("Attempting to resolve all descending operations");
         Set<TreeOperation> potentialDescendants = this.queue.stream()
@@ -192,6 +272,22 @@ public class TreeOperationScheduler implements IExecutorService {
             }
         }
     }
+
+    // TODO: does this thing handle un-queueing properly?
+    /// Verifies and processes operation consuming. Order of parameters is **important** - `parent` and `descendant`
+    /// **are not interchangeable**.\
+    /// If `parent`'s scope is wide enough to consume `descendant`, `descendant` is consumed. It is only possible
+    /// for `descendant` to consume `parent` if both are tree-wide operations or affect the same item, and `descendant`'s
+    /// scope is wider than `parent`'s.\
+    /// If any operation is determined to consume the other, the consumed operation is removed from the queue
+    /// and its UUID in {@link #currentlyQueued} replaced with the consumer's UUID. If no operation is consumed,
+    /// the queued operation remains in the queue and the new operation is queued as well.\
+    /// `parent` does not have to be the queued operation; it can be a candidate as well.
+    /// @param parent the operation that might be able to consume the other
+    /// @param descendant the operation that might be consumed by the other
+    /// @return `true` if `parent` consumes `descendant`, otherwise `false`. Also returns `false` if
+    /// `descendant` consumes `parent` because the output of this method determines what to do **only**
+    /// if `parent` consumes `descendant`. The caller should handle the rest.
     private boolean consumeDescendant(TreeOperation parent, TreeOperation descendant) {
         UUID consumer = parent.uuid();
         boolean consumes = false;
@@ -229,12 +325,19 @@ public class TreeOperationScheduler implements IExecutorService {
         logger.info("Determined that nobody is consumed");
         return false;
     }
+
+    /// Inserts the candidate into {@link #queue} and, registers it and its target
+    /// with {@link #currentlyQueued}.
+    /// @param candidate an operation candidate
     private void queue(TreeOperation candidate) {
         logger.info("Adding candidate to queue");
         this.queue.add(candidate);
         this.currentlyQueued.computeIfAbsent(candidate.itemId(), k -> new HashSet<>());
         this.currentlyQueued.get(candidate.itemId()).add(candidate.uuid());
     }
+
+    /// Removes the specified UUID from {@link #queue} and {@link #currentlyQueued}
+    /// @param uuid UUID of the operation to be removed from the queue
     private void unQueue(UUID uuid) {
         this.currentlyQueued.entrySet().removeIf(entry -> {
             Set<UUID> queued = entry.getValue();
@@ -243,6 +346,11 @@ public class TreeOperationScheduler implements IExecutorService {
         });
         this.queue.removeIf(op -> op.uuid() == uuid);
     }
+
+    /// Removes the operation behind `replace` from {@link #queue} and replaces
+    /// its UUID with the UUID of `consumer` in {@link #currentlyQueued}
+    /// @param consumer UUID of the operation that consumes the other
+    /// @param replace UUID of the operation that is consumed
     private void unQueueAndConsume(UUID consumer, UUID replace) {
         this.currentlyQueued.forEach((key, queued) -> {
             if (queued.remove(replace)) {

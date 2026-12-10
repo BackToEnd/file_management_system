@@ -14,6 +14,7 @@ import javafx.stage.Window;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
 
 /// Modal handler class implementing {@link IShowModal}.\
 /// Used to configure and display error messages. Only one
@@ -48,6 +49,8 @@ public class ErrorHandler implements IShowModal {
     private Parent root;
     /// {@link ErrorController} associated with this handler
     private ErrorController controller;
+    /// Stores the prepared modal until shown by {@link #showModal(CompletableFuture, Runnable)}
+    private Stage preparedStage;
 
     /// Constructor. Creates a new `ErrorHandler` instance with
     /// {@link #isAvailable} set to `true`
@@ -74,6 +77,18 @@ public class ErrorHandler implements IShowModal {
     }
     @Override
     public FXMLLoader getFxmlLoader() { return this.fxml; }
+    @Override
+    public String getModalName() { return "error_modal"; }
+    @Override
+    public boolean respectsQueue() { return true; }
+    @Override
+    public boolean acceptsOwnDuplicate() { return false; }
+    @Override
+    public void showModal(CompletableFuture<Void> completion, Runnable showNext) {
+        this.preparedStage.showAndWait();
+        completion.complete(null);
+        showNext.run();
+    }
     // endregion
 
     // Displaying an error
@@ -117,6 +132,7 @@ public class ErrorHandler implements IShowModal {
             this.isAvailable = true;
         }
     }
+
     /// Default way to display an error modal to the user, blocking the main application
     /// window until the user acknowledges. When using this method, keep in mind:\
     /// - Always call on the FX thread! This method interacts with UI elements and should
@@ -140,6 +156,7 @@ public class ErrorHandler implements IShowModal {
     public void showError(String header, String body, Window owner, ArrayList<String> list) {
         showError(header, body, owner, list, true);
     }
+
     /// Default way to display an error modal to the user, blocking the main application
     /// window until the user acknowledges. When using this method, keep in mind:\
     /// - Always call on the FX thread! This method interacts with UI elements and should
@@ -163,6 +180,7 @@ public class ErrorHandler implements IShowModal {
     public void showError(String header, String body, Window owner, boolean isFatal) {
         showError(header,body, owner, null, isFatal);
     }
+
     /// Default way to display an error modal to the user, blocking the main application
     /// window until the user acknowledges. When using this method, keep in mind:\
     /// - Always call on the FX thread! This method interacts with UI elements and should
@@ -221,6 +239,7 @@ public class ErrorHandler implements IShowModal {
                 header, body, owner, result.getPrintableMsgs(), isFatal
         );
     }
+
     /// Directly displays an operation result.
     /// - Always call on the FX thread! This method interacts with UI elements and should
     /// not be called from a background thread.
@@ -247,6 +266,7 @@ public class ErrorHandler implements IShowModal {
     public void showOperationResult(String header, String body, Window owner, OperationResult<?> result) {
         showOperationResult(header, body, owner, result, result.isFailed());
     }
+
     /// Directly displays an operation result.
     /// - Always call on the FX thread! This method interacts with UI elements and should
     /// not be called from a background thread.
@@ -270,6 +290,7 @@ public class ErrorHandler implements IShowModal {
     public void showOperationResult(Window owner, OperationResult<?> result, boolean isFatal) {
         showOperationResult(null, null, owner, result, isFatal);
     }
+
     /// Directly displays an operation result.
     /// - Always call on the FX thread! This method interacts with UI elements and should
     /// not be called from a background thread.
@@ -314,7 +335,6 @@ public class ErrorHandler implements IShowModal {
         if (header != null) { this.controller.setHeader(header); }
         if (body != null) { this.controller.setBody(body); }
         if (msgs != null) { this.controller.setMsgList(msgs); }
-        Stage stage = setStage(this.root);
-        stage.showAndWait();
+        this.preparedStage = setStage(this.root);
     }
 }

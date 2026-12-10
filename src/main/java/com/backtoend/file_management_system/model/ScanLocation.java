@@ -25,6 +25,9 @@ public record ScanLocation(
         return item;
     }
 
+    @Override
+    public double size() { return this.item.size(); }
+
     public String display() {
         return MessageFormat.format(
                 "",

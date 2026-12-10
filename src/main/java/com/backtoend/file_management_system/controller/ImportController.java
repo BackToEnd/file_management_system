@@ -8,9 +8,15 @@ import com.backtoend.file_management_system.util.I18n;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.awt.*;
 import java.util.ArrayList;
 
 /// Controller class implementing {@link IModalController}.\
@@ -38,6 +44,11 @@ public class ImportController implements IModalController {
     private Tab previewTab;
     @FXML
     private Tab settingsTab;
+    private Slider scanDepth;
+    private ChoiceBox<String> updateMode;
+    private ChoiceBox<String> scanSource;
+    private Slider generation;
+    private ChoiceBox<String> status;
 
     /// Stores whether the user wants to proceed with the import (`true`)
     /// or abort it (`false`).
@@ -66,8 +77,12 @@ public class ImportController implements IModalController {
     /// Should be called after the import preview is shown and the user input was received.
     /// @return the selected {@link ScanLocation} settings
     public ScanLocation getSettings() {
-        logger.warning("Scan location information requested, but scan location settings are not yet implemented!");
-        return DEFAULT_SETTINGS;
+        return (this.settings != null) ? this.settings : this.DEFAULT_SETTINGS;
+    }
+
+    public void defineSettings(ScanLocation settings) {
+        this.tabPane.getTabs().remove(this.previewTab);
+        this.setSettings(settings);
     }
 
     /// Configures the list of scanned items displayed on the modal.
@@ -99,14 +114,8 @@ public class ImportController implements IModalController {
     /// exists, passing `null` as an argument, otherwise the settings tab will be empty.
     /// @param settings scan location settings
     public void setSettings(ScanLocation settings) {
-        if (settings == null) {
-            // TODO: user default settings
-        } else {
-            // TODO: use provided settings
-        }
-        Label testLabel = new Label();
-        testLabel.setText("This is a placeholder! Something more useful to come soon :)");
-        settingsTab.setContent(testLabel);
+        this.settings = (settings == null) ? this.DEFAULT_SETTINGS : settings;
+        this.loadSettingsScreen();
     }
 
     /// Shortcut to configure both displayed items and {@link ScanLocation} settings through one method.
@@ -135,6 +144,14 @@ public class ImportController implements IModalController {
     @FXML
     protected void handleImport() {
         this.accepted = true;
+        this.settings = new ScanLocation(
+                null, (int) this.scanDepth.getValue(),
+                IItemInformation.UpdateMode.valueOf(this.updateMode.getValue()),
+                IItemInformation.ScanSource.valueOf(this.scanSource.getValue()),
+                (int) this.generation.getValue(),
+                IItemInformation.ItemStatus.valueOf(this.status.getValue())
+        );
+        logger.trace("Updated scan location settings: " + this.settings.display());
         close();
     }
 
@@ -143,4 +160,72 @@ public class ImportController implements IModalController {
         close();
     }
 
+    // === Private Helper Methods === \\
+    private void loadSettingsScreen() {
+        ScanLocation settings = this.getSettings();
+        VBox container = new VBox();
+        container.setPadding(new Insets(15));
+        container.setSpacing(15);
+        // int scan depth
+        this.scanDepth = new Slider();
+        this.scanDepth.setMin(0);
+        this.scanDepth.setMax(15);
+        this.scanDepth.setValue(settings.scanDepth());
+        this.scanDepth.setShowTickLabels(true);
+        this.scanDepth.setShowTickMarks(true);
+        this.scanDepth.setMajorTickUnit(5);
+        this.scanDepth.setMinorTickCount(1);
+        this.scanDepth.setBlockIncrement(10);
+        Label depthLabel = new Label(i.get("modal.import.settings.depth"));
+        depthLabel.setTooltip(new Tooltip(i.get("modal.import.settings.depth.tooltip")));
+        // chice update mode
+        this.updateMode = new ChoiceBox<>(FXCollections.observableArrayList(
+                IItemInformation.UpdateMode.MANUAL.toString(),
+                IItemInformation.UpdateMode.AUTOMATIC.toString()
+        ));
+        this.updateMode.setValue(settings.updateMode().toString());
+        Label modeLabel = new Label(i.get("modal.import.settings.update"));
+        modeLabel.setTooltip(new Tooltip(i.get("modal.import.settings.update.tooltip")));
+        // choice scan source (disabled?)
+        this.scanSource = new ChoiceBox<>(FXCollections.observableArrayList(
+                IItemInformation.ScanSource.USER_INPUT.toString(),
+                IItemInformation.ScanSource.RECURSIVE.toString(),
+                IItemInformation.ScanSource.USER_UPDATE.toString()
+        ));
+        this.scanSource.setValue(settings.scanSource().toString());
+        this.scanSource.setDisable(true);
+        Label sourceLabel = new Label(i.get("modal.import.settings.source"));
+        sourceLabel.setTooltip(new Tooltip(i.get("modal.import.settings.source.tooltip")));
+        // int generation
+        this.generation = new Slider();
+        this.generation.setMin(0);
+        this.generation.setMax(15);
+        this.generation.setValue(settings.generation());
+        this.generation.setShowTickLabels(true);
+        this.generation.setShowTickMarks(true);
+        this.generation.setMajorTickUnit(5);
+        this.generation.setMinorTickCount(1);
+        this.generation.setBlockIncrement(10);
+        Label generationLabel = new Label(i.get("modal.import.settings.generation"));
+        generationLabel.setTooltip(new Tooltip("modal.import.settings.generation.tooltip"));
+        // choice status
+        this.status = new ChoiceBox<>(FXCollections.observableArrayList(
+                IItemInformation.ItemStatus.ACTIVE.toString(),
+                IItemInformation.ItemStatus.DISABLED.toString(),
+                IItemInformation.ItemStatus.NOT_FOUND.toString()
+        ));
+        this.status.setDisable(true);
+        this.status.setValue(settings.status().toString());
+        Label statusLabel = new Label(i.get("modal.import.settings.status"));
+        statusLabel.setTooltip(new Tooltip(i.get("modal.import.settings.status.tooltip")));
+        // Attaching everything
+        container.getChildren().addAll(
+                new HBox(10, depthLabel, this.scanDepth),
+                new HBox(10, modeLabel, this.updateMode),
+                new HBox(10, sourceLabel, this.scanSource),
+                new HBox(10, generationLabel, this.generation),
+                new HBox(10, statusLabel, this.status)
+        );
+        this.settingsTab.setContent(container);
+    }
 }

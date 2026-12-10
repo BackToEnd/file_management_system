@@ -1,6 +1,7 @@
 package com.backtoend.file_management_system.model;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
 
 /// Record class storing database output on scanned items.
 /// @param id database ID; no two items have the same ID, meaning that any item can be identified through this ID
@@ -21,7 +22,6 @@ public record ItemRow(
         double size, IItemInformation.ItemStatus status, Integer parentId, boolean hasChildren
 ) implements IItemInformation {
     // Constructor from ScannedItem
-
     /// Shortcut for creating an `ItemRow` from a `ScannedItem`, item ID, and parent ID.
     /// @param item scanned item
     /// @param id database ID, obtained after inserting the item

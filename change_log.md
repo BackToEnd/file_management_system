@@ -1,4 +1,6 @@
-# 03-12-26
+# Unreleased
+## Merge: main + rewrite branches
+**Date:** 2026-12-03
 **Major Milestones:**
 - Merged rewrite branch into main
 - Partially made scan-import asynchronous/multi-threaded
