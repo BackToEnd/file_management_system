@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.text.MessageFormat;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
 
@@ -86,39 +87,6 @@ public class Database implements IRequiresShutdown {
     public void setReady() {
         this.status = DbStatus.READY;
         this.availability = AvailabilityStatus.AVAILABLE;
-    }
-
-    /// Asynchronously initializes the database through the write executor;
-    /// this operation should be performed
-    /// at the start of the application lifecycle.
-    /// @param handle a callback that defines what to do with the result of this operation
-    /// @throws SQLException if any SQL operation fails
-    /// @throws IOException if the `data` folder at the root of this directory cannot be created
-    public void initialize(Consumer<OperationResult<?>> handle) throws SQLException, IOException {
-        // Creating DB directory if it does not yet exist
-        Path dbFolder = Path.of("data");
-        Files.createDirectories(dbFolder);
-        // Testing the connection
-        logger.info("Database connection established; attempting initialization");
-        this.status = DbStatus.INITIALIZING;
-        DatabaseInitialization init = new DatabaseInitialization(this);
-        CompletableFuture<OperationResult<Void>> future =
-                CompletableFuture.supplyAsync(() -> {
-                    try (Connection conn = connect()) {
-                        return init.initiateDb(conn);
-                    } catch (SQLException e) {
-                        throw new CompletionException(e);
-                    }
-                }, writeExecutor);
-        future.exceptionally(e -> OperationResult.failed(
-                null, null, new SourceLocation(
-                        this.getClass().getName(),
-                        "initialize",
-                        Thread.currentThread().getName()
-                ),
-                e
-        ));
-        future.thenAccept(operationResult -> Platform.runLater(() -> processInitResult(handle, operationResult)));
     }
 
     /// Asynchronously initializes the database through the write executor. This method
@@ -297,6 +265,12 @@ public class Database implements IRequiresShutdown {
                 boolean writeTerminated = writeExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
                 logger.debug("Read executor: " + ((readTerminated) ? "Terminated" : "Busy"));
                 logger.debug("Write executor: " + ((writeTerminated) ? "Terminated" : "Busy"));
+                if (!readTerminated || !writeTerminated) {
+                    throw new IllegalStateException(MessageFormat.format(
+                            "Unable to shut down executors. Read executor status: {0} | Write executor status: {1}",
+                            readTerminated, writeTerminated
+                    ));
+                }
             } catch (InterruptedException e) {
                 logger.error("Interrupted while awaiting proper executor shut-down:", e);
                 Thread.currentThread().interrupt();

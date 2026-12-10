@@ -143,7 +143,7 @@ public class OverviewController {
         this.db = MainApplication.getDbInstance();
         this.treeItems = new HashMap<>();
         this.affectedByOperation = new HashMap<>();
-        this.scheduler = new TreeOperationScheduler(this, 1);
+        this.scheduler = new TreeOperationScheduler(this, 1, 20);
         this.isFrozen = false;
     }
 

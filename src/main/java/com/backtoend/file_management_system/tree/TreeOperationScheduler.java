@@ -5,12 +5,12 @@ import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
 import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
+import com.backtoend.file_management_system.util.IRequiresShutdown.AvailabilityStatus;
 
+import javax.print.DocFlavor;
 import java.text.MessageFormat;
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 /// Helper class to queue and perform tree operations asynchronously. This class
@@ -33,6 +33,13 @@ public class TreeOperationScheduler implements IRequiresShutdown {
     private final OverviewController overview;
     /// Operation executor service with a fixed thread count
     private final ExecutorService pool;
+    /// Availability status of this service
+    private AvailabilityStatus availability;
+    /// How long to wait until the shutdown of an executor service is deemed failed and throw
+    private final int maxShutDownTime;
+    /// Keeps track of when this service has shut down. Will be completed as soon as
+    /// the executor has shut down.
+    private final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
 
     /// Record class tracking operation and associated `TreeData` together; mostly
     /// relevant to {@link java.util.stream.Stream}-related lambda expressions.
@@ -49,7 +56,9 @@ public class TreeOperationScheduler implements IRequiresShutdown {
     /// @param threadCount how many threads the tree operation executor may use. Note that {@link com.backtoend.file_management_system.database.Database}
     ///                    should have at least one more read threads than this scheduler has executor threads, otherwise tree building
     ///                    operations might block scan-imports from reading.
-    public TreeOperationScheduler(OverviewController overview, int threadCount) {
+    /// @param shutdownTimeout how much time (in seconds) the scheduler should wait while
+    ///                        shutting down the executor service before throwing
+    public TreeOperationScheduler(OverviewController overview, int threadCount, int shutdownTimeout) {
         this.queue = new ArrayList<>();
         this.currentlyProcessing = new HashSet<>();
         this.currentlyQueued = new HashMap<>();
@@ -57,6 +66,43 @@ public class TreeOperationScheduler implements IRequiresShutdown {
         this.MAX_OPERATION_COUNT = threadCount;
         ThreadFactory factory = Thread.ofPlatform().name("tree_builder_", 1).factory();
         this.pool = Executors.newFixedThreadPool(threadCount, factory);
+        this.availability = AvailabilityStatus.AVAILABLE;
+        this.maxShutDownTime = shutdownTimeout;
+    }
+
+    // region Interface implementation
+    @Override
+    public void initiateShutdown() {
+        logger.warning("Tree operation scheduler shutting down.");
+        pool.shutdownNow();
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                if (!this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Unable to shut down executor.");
+                }
+            } catch (InterruptedException e) {
+                logger.error("Interrupted while awaiting proper executor shut-down:", e);
+                Thread.currentThread().interrupt();
+            }
+            return null;
+        }).whenComplete((result, error) -> {
+            if (error != null) {
+                this.shutdownComplete.completeExceptionally(error);
+            } else {
+                this.shutdownComplete.complete(null);
+                this.availability = AvailabilityStatus.OFFLINE;
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Void> awaitShutdown() { return this.shutdownComplete; }
+
+    @Override
+    public void forceShutDown() {
+        logger.warning("Tree operation scheduler forced to shut down. Terminating executor immediately.");
+        this.pool.shutdownNow();
     }
 
     /// Implementation of interface method; instantly shuts down {@link #pool}, canceling all ongoing database
