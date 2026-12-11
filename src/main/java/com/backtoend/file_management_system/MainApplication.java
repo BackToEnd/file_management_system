@@ -1,11 +1,14 @@
 package com.backtoend.file_management_system;
 
+import com.backtoend.file_management_system.controller.MainController;
 import com.backtoend.file_management_system.controller.ModalEngine;
 import com.backtoend.file_management_system.error_handling.ErrorHandler;
 import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.logging.LoggingConfig;
 import com.backtoend.file_management_system.service.DirectoryHandler;
+import com.backtoend.file_management_system.service.ScanImportRewrite;
+import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -18,15 +21,24 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * Main application class and starting point of this application
- */
+/// Main application class and starting point of this application.
+/// Defines all app-wide singleton instances, builds the initial stage, and handles application shutdown once all
+/// executors and other services have safely shut down or been forcefully terminated.
 public class MainApplication extends Application {
+    /// Logger instance
     private final static AppLogger logger = AppLogger.getLogger(MainApplication.class);
+    /// `Database` singleton instance
     private static final Database db = new Database("filesystem.db", 20);
-    private static final ErrorHandler errorHandler = new ErrorHandler();
-    private static final DirectoryHandler dirHandler = new DirectoryHandler(2);
+    /// `DirectoryHandler` singleton instance
+    private static final DirectoryHandler dirHandler = new DirectoryHandler(2, 20);
+    private static final ScanImportRewrite scanImport = new ScanImportRewrite(30, 5);
+    private static final TreeOperationScheduler treeOperationScheduler = new TreeOperationScheduler(1, 5);
+    /// `ModalEngine` singleton instance
     private static final ModalEngine modals = new ModalEngine();
+    private static MainController mainController;
+
+    // deprecated
+    private static final ErrorHandler errorHandler = new ErrorHandler();
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -37,6 +49,7 @@ public class MainApplication extends Application {
         FXMLLoader fxml = new FXMLLoader(
                 MainApplication.class.getResource("main-view.fxml")
         );
+        MainApplication.mainController = fxml.getController();
         Scene scene = new Scene(fxml.load(), 700, 400);
 
         // Installing the scene on a stack pane; relevant for toasts
@@ -67,6 +80,12 @@ public class MainApplication extends Application {
     }
     public static DirectoryHandler getDirHandler() { return dirHandler; }
     public static ModalEngine getModalEngine() { return modals; }
+    public static ScanImportRewrite getScanImport() { return scanImport; }
+    public static TreeOperationScheduler getTreeOperationScheduler() { return treeOperationScheduler; }
+
+    public static void shutDown() {
+        // TODO: shut down all components somehow
+    }
     
     public static void main(String[] args) {
         launch();

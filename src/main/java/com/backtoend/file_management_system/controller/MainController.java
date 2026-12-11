@@ -6,6 +6,7 @@ import com.backtoend.file_management_system.error_handling.OperationResult;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.service.ScanImportService;
+import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.I18n;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
@@ -50,6 +51,7 @@ public class MainController {
     private Button errorBtn;
     // endregion
 
+    // TODO: Replace scan-import constructor with MainApplication getter
     /// Constructor. Creates a new `MainController` instance and configures all required attributes.
     public MainController() {
         this.scanImport = new ScanImportService();
@@ -58,11 +60,13 @@ public class MainController {
             MainApplication.getDbInstance().initAsync()
                             .thenAccept(operationResult -> Platform.runLater(() -> databaseInitialized(operationResult)));
             logger.info("Attempting to initialize DB");
-        } catch (SQLException e) {
-            logger.error("Encountered a problem during initialization:", e);
         } catch (IOException e) {
             logger.error("Unable to create or access DB directory:", e);
         }
+    }
+
+    public TreeOperationScheduler getTreeOperationScheduler() {
+        return this.overviewController.scheduler();
     }
 
     /// Initialization of this controller. Creates string bindings for

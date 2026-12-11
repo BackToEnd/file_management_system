@@ -6,6 +6,7 @@ import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
 import com.backtoend.file_management_system.util.VariousCallbackInterfaces;
 import com.backtoend.file_management_system.util.IRequiresShutdown.AvailabilityStatus;
+import javafx.application.Platform;
 
 import javax.print.DocFlavor;
 import java.text.MessageFormat;
@@ -30,7 +31,7 @@ public class TreeOperationScheduler implements IRequiresShutdown {
     /// Keeps track of which/how many operations are currently being processed
     private final Set<UUID> currentlyProcessing;
     /// Instance of the owning `OverviewController` instance
-    private final OverviewController overview;
+    private OverviewController overview;
     /// Operation executor service with a fixed thread count
     private final ExecutorService pool;
     /// Availability status of this service
@@ -52,46 +53,46 @@ public class TreeOperationScheduler implements IRequiresShutdown {
     /// {@link ArrayList}, {@link #currentlyProcessing} as an empty {@link HashSet}, and {@link #currentlyQueued}
     /// as an empty {@link HashMap}, sets {@link #MAX_OPERATION_COUNT} to `threadCount`, and initiates
     /// {@link #pool} with a fixed thread count of the size `threadCount`.
-    /// @param overview `OverviewController` instance creating this scheduler instance
     /// @param threadCount how many threads the tree operation executor may use. Note that {@link com.backtoend.file_management_system.database.Database}
     ///                    should have at least one more read threads than this scheduler has executor threads, otherwise tree building
     ///                    operations might block scan-imports from reading.
     /// @param shutdownTimeout how much time (in seconds) the scheduler should wait while
     ///                        shutting down the executor service before throwing
-    public TreeOperationScheduler(OverviewController overview, int threadCount, int shutdownTimeout) {
+    public TreeOperationScheduler(int threadCount, int shutdownTimeout) {
         this.queue = new ArrayList<>();
         this.currentlyProcessing = new HashSet<>();
         this.currentlyQueued = new HashMap<>();
-        this.overview = overview;
+        this.overview = null;
         this.MAX_OPERATION_COUNT = threadCount;
         ThreadFactory factory = Thread.ofPlatform().name("tree_builder_", 1).factory();
         this.pool = Executors.newFixedThreadPool(threadCount, factory);
         this.availability = AvailabilityStatus.AVAILABLE;
         this.maxShutDownTime = shutdownTimeout;
+        markTerminated();
+    }
+
+    /// Assigns the owning `OverviewController` instance
+    public void assignOverviewController(OverviewController controller) {
+        this.overview = controller;
     }
 
     // region Interface implementation
     @Override
-    public void initiateShutdown() {
+    public CompletableFuture<Boolean> initiateShutdown() {
         logger.warning("Tree operation scheduler shutting down.");
         pool.shutdownNow();
         this.availability = AvailabilityStatus.SHUTTING_DOWN;
-        CompletableFuture.supplyAsync(() -> {
+        return CompletableFuture.supplyAsync(() -> {
             try {
-                if (!this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("Unable to shut down executor.");
+                if (this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS)) {
+                    Platform.runLater(() -> this.shutdownComplete.complete(null));
+                    return true;
                 }
+                return false;
             } catch (InterruptedException e) {
                 logger.error("Interrupted while awaiting proper executor shut-down:", e);
                 Thread.currentThread().interrupt();
-            }
-            return null;
-        }).whenComplete((result, error) -> {
-            if (error != null) {
-                this.shutdownComplete.completeExceptionally(error);
-            } else {
-                this.shutdownComplete.complete(null);
-                this.availability = AvailabilityStatus.OFFLINE;
+                throw new CompletionException(e);
             }
         });
     }
@@ -105,11 +106,15 @@ public class TreeOperationScheduler implements IRequiresShutdown {
         this.pool.shutdownNow();
     }
 
+    @Override
+    public void setStatus(AvailabilityStatus status) {
+        this.availability = status;
+    }
+
     /// Implementation of interface method; instantly shuts down {@link #pool}, canceling all ongoing database
     /// fetches.\
     /// This method should only be called at application shut-down.
     /// @return always `true`
-    @Override
     public boolean awaitTermination() {
         this.pool.shutdownNow();
         logger.debug("Operation executor status: Terminated");

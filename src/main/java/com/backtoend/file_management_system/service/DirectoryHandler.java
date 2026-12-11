@@ -3,7 +3,8 @@ package com.backtoend.file_management_system.service;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.model.ScannedItem;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
-import com.backtoend.file_management_system.util.IRequiresShutdown.AvailabilityStatus;
+import javafx.application.Platform;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -22,20 +23,28 @@ public class DirectoryHandler implements IRequiresShutdown {
     private String lastDir;
     /// Directory browsing executor service
     private final ExecutorService pool;
-    private AvailabilityStatus status;
+    /// Availability status of this class
+    private AvailabilityStatus availability;
+    /// Keeps track of when this service has shut down. Will be completed as soon
+    /// as all executors have been shut down.
+    private final CompletableFuture<Void> shutdownComplete = new CompletableFuture<>();
+    /// How long to wait before the shutdown of an executor service is deemed
+    /// failed and throw
+    private final int maxShutDownTime;
     private boolean isShuttingDown;
 
     /// Constructor. Initialize {@link #lastDir} as `System.getProperty("user.home");` and defines
     /// {@link #pool} as a new fixed thread pool with `threadCount` threads.
-    public DirectoryHandler(int threadCount) {
+    public DirectoryHandler(int threadCount, int shutdownTimeout) {
         this.lastDir = System.getProperty("user.home");
         ThreadFactory factory = Thread.ofPlatform().name("directory_parser_", 1).factory();
         this.pool = Executors.newFixedThreadPool(threadCount, factory);
-        this.status = AvailabilityStatus.AVAILABLE;
+        this.availability = AvailabilityStatus.AVAILABLE;
+        this.maxShutDownTime = shutdownTimeout;
+        markTerminated();
     }
 
-    // Getters, Setters
-
+    // region Getters, Setters
     /// Last directory getter
     /// @return {@link #lastDir}
     public String getLastDir() {
@@ -47,11 +56,45 @@ public class DirectoryHandler implements IRequiresShutdown {
     public void setLastDir(String lastDir) {
         this.lastDir = lastDir;
     }
+    // endregion
 
+    // region Interface Implementation
+    @Override
+    public CompletableFuture<Boolean> initiateShutdown() {
+        logger.warning("Directory handler shutdown initiated");
+        this.pool.shutdownNow();
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                if (pool.awaitTermination(maxShutDownTime, TimeUnit.SECONDS)) {
+                    Platform.runLater(() -> this.shutdownComplete.complete(null));
+                    return true;
+                }
+                return false;
+            } catch (InterruptedException e) {
+                logger.error("Interrupted while awaiting proper executor shutdown:", e);
+                Thread.currentThread().interrupt();
+                throw new CompletionException(e);
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Void> awaitShutdown() { return this.shutdownComplete; }
+
+    @Override
+    public void forceShutDown() {
+        logger.warning("Directory handler forced to shut down. Terminating executor immediately.");
+        this.pool.shutdownNow();
+    }
+
+    @Override
+    public void setStatus(AvailabilityStatus status) {
+        this.availability = status;
+    }
     /// Interface implementation. Checks if {@link #pool} has terminated, waits up to 10 seconds.
     /// This method should not be called on the FX thread.
     /// @return `true` if `pool` has shut down, otherwise `false`
-    @Override
     public boolean awaitTermination() {
         if (!this.isShuttingDown) {
             this.shutdown();

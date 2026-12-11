@@ -26,6 +26,8 @@ public class Database implements IRequiresShutdown {
     private static final AppLogger logger = AppLogger.getLogger(Database.class);
     /// JDBC path of the database file
     private final String dbLocation;
+    /// How long to wait until the shutdown of an executor service is deemed failed
+    /// and throw
     private final int maxShutDownTime;
     /// Current database status
     private volatile DbStatus status;
@@ -77,6 +79,7 @@ public class Database implements IRequiresShutdown {
         this.writeExecutor = Executors.newFixedThreadPool(1, writeFactory);
         this.status = DbStatus.NOT_INITIALIZED;
         this.availability = AvailabilityStatus.OFFLINE;
+        markTerminated();
     }
 
     /// Method to adjust the database status from its initial value to `READY`
@@ -248,40 +251,32 @@ public class Database implements IRequiresShutdown {
     }
     // endregion
 
+    // region Interface Implementation
     /// Shuts down read and write executor.
     /// This method should **only** be called if no other service is
     /// currently shutting down. The database is the **last** service to
     /// shut down as other service classes such as {@link com.backtoend.file_management_system.service.ScanImportRewrite}
     /// depend on these executors to be running and available.
     @Override
-    public void initiateShutdown() {
+    public CompletableFuture<Boolean> initiateShutdown() {
         logger.warning("Database shut-down initiated. Shutting down executor services.");
         readExecutor.shutdown();
         writeExecutor.shutdown();
         availability = AvailabilityStatus.SHUTTING_DOWN;
-        CompletableFuture.supplyAsync(() -> {
+        return CompletableFuture.supplyAsync(() -> {
             try {
                 boolean readTerminated = readExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
                 boolean writeTerminated = writeExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
                 logger.debug("Read executor: " + ((readTerminated) ? "Terminated" : "Busy"));
                 logger.debug("Write executor: " + ((writeTerminated) ? "Terminated" : "Busy"));
-                if (!readTerminated || !writeTerminated) {
-                    throw new IllegalStateException(MessageFormat.format(
-                            "Unable to shut down executors. Read executor status: {0} | Write executor status: {1}",
-                            readTerminated, writeTerminated
-                    ));
+                if (readTerminated && writeTerminated) {
+                    Platform.runLater(() -> this.shutdownComplete.complete(null));
                 }
+                return readTerminated && writeTerminated;
             } catch (InterruptedException e) {
                 logger.error("Interrupted while awaiting proper executor shut-down:", e);
                 Thread.currentThread().interrupt();
-            }
-            return null;
-        }).whenComplete((result, error) -> {
-            if (error != null) {
-                this.shutdownComplete.completeExceptionally(error);
-            } else {
-                this.shutdownComplete.complete(null);
-                this.availability = AvailabilityStatus.OFFLINE;
+                throw new CompletionException(e);
             }
         });
     }
@@ -325,6 +320,13 @@ public class Database implements IRequiresShutdown {
         readExecutor.shutdownNow();
         writeExecutor.shutdownNow();
     }
+
+    @Override
+    public void setStatus(AvailabilityStatus status) {
+        this.availability = status;
+    }
+    // endregion
+
     // === Private Helper Methods === \\
 
     /// Shortcut to create a database connection. This method should not

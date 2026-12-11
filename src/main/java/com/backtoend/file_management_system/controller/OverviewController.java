@@ -135,15 +135,16 @@ public class OverviewController {
     // TODO: This defines the tree operation scheduler with a thread count of 1.
     //  Must be made compatible with user settings.
     /// Constructor. Creates a new `OverviewController` instance, fetching the
-    /// {@link Database} singleton from {@link MainApplication}, creates a
-    /// {@link TreeOperationScheduler} with a fixed thread pool of 1, and defines
+    /// {@link Database} and {@link TreeOperationScheduler} singletons from
+    /// {@link MainApplication}, and defines
     /// {@link #treeItems} and {@link #affectedByOperation} maps. Sets
     /// {@link #isFrozen} to `false`.
     public OverviewController() {
         this.db = MainApplication.getDbInstance();
         this.treeItems = new HashMap<>();
         this.affectedByOperation = new HashMap<>();
-        this.scheduler = new TreeOperationScheduler(this, 1, 20);
+        this.scheduler = MainApplication.getTreeOperationScheduler();
+        this.scheduler.assignOverviewController(this);
         this.isFrozen = false;
     }
 

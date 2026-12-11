@@ -30,14 +30,16 @@ public class ScanImportRewrite implements IRequiresShutdown {
         this.untilTimeout = untilTimeout;
         this.maxOngoingScans = maxOngoingScans;
         this.currentTargetPaths = new HashSet<>();
+        markTerminated();
     }
     public ScanImportRewrite() {
         this(5, 5);
     }
 
     // === Interface Implementation === \\
+    // TODO: no idea what this thing is supposed to return, or how.
     @Override
-    public void initiateShutdown() {
+    public CompletableFuture<Boolean> initiateShutdown() {
         logger.warning("Scan import service is being shut down. Awaiting pending tasks.");
         this.shutdownTimerStartedAt = Instant.now();
         switch (this.availability) {
@@ -59,16 +61,23 @@ public class ScanImportRewrite implements IRequiresShutdown {
                 this.shutdownCompleted.complete(null);
                 break;
         }
+        return null;
     }
 
     @Override
     public CompletableFuture<Void> awaitShutdown() { return this.shutdownCompleted; }
 
+    // TODO: working on it :')
     @Override
     public void forceShutDown() {
         logger.warning("Scan-import-service was forced to shut down. Terminating all ongoing tasks.");
         this.availability = AvailabilityStatus.OFFLINE;
         Thread.currentThread().interrupt();
+    }
+
+    @Override
+    public void setStatus(AvailabilityStatus status) {
+        this.availability = status;
     }
 
     // === Utility Methods === \\

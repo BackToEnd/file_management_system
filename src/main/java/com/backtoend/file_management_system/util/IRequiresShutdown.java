@@ -1,5 +1,7 @@
 package com.backtoend.file_management_system.util;
 
+import javafx.application.Platform;
+
 import java.util.concurrent.CompletableFuture;
 
 /// Interface to assist with classes containing an {@link java.util.concurrent.ExecutorService};
@@ -16,12 +18,33 @@ public interface IRequiresShutdown {
     CompletableFuture<Void> awaitShutdown();
 
     /// Tells this class to shut down its executors or ongoing processes.
-    void initiateShutdown();
+    /// @return  a completable future that completes with the value `true` if
+    /// the service was shut down within the shutdown timer specified
+    /// in the constructor, and otherwise completes with the value
+    /// `false`. Completes exceptionally if an {@link InterruptedException}
+    /// is thrown.
+    CompletableFuture<Boolean> initiateShutdown();
 
     /// Tells this class to terminate all processes immediately.
     /// This method should never have to be called, ideally. When implementing
     /// this method, a warning should be printed in the logs.
     void forceShutDown();
+
+    /// Updates this class's availability status
+    /// @param status the new status
+    void setStatus(AvailabilityStatus status);
+
+    /// Default method that should be called in the constructor of
+    /// any class implementing this interface; automatically
+    /// marks the instance as `OFFLINE` if the completable future returned
+    /// by {@link #awaitShutdown()} completes without exception.
+    default void markTerminated() {
+        awaitShutdown().whenComplete((result, error) -> {
+            if (error == null) {
+                Platform.runLater(() -> setStatus(AvailabilityStatus.OFFLINE));
+            }
+        });
+    }
 
     /// Enum tracking all possible availability states of any class
     /// implementing this interface:
