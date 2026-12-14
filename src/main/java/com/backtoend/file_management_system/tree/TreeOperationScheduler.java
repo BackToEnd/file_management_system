@@ -76,50 +76,64 @@ public class TreeOperationScheduler implements IRequiresShutdown {
         this.overview = controller;
     }
 
-    // region Interface implementation
-    @Override
-    public CompletableFuture<Boolean> initiateShutdown() {
-        logger.warning("Tree operation scheduler shutting down.");
-        pool.shutdownNow();
-        this.availability = AvailabilityStatus.SHUTTING_DOWN;
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                if (this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS)) {
-                    Platform.runLater(() -> this.shutdownComplete.complete(null));
-                    return true;
-                }
-                return false;
-            } catch (InterruptedException e) {
-                logger.error("Interrupted while awaiting proper executor shut-down:", e);
-                Thread.currentThread().interrupt();
-                throw new CompletionException(e);
-            }
-        });
-    }
-
-    @Override
-    public CompletableFuture<Void> awaitShutdown() { return this.shutdownComplete; }
-
-    @Override
-    public void forceShutDown() {
-        logger.warning("Tree operation scheduler forced to shut down. Terminating executor immediately.");
-        this.pool.shutdownNow();
-    }
-
+    // === Interface implementation === \\
+    // region
     @Override
     public void setStatus(AvailabilityStatus status) {
         this.availability = status;
     }
 
-    /// Implementation of interface method; instantly shuts down {@link #pool}, canceling all ongoing database
-    /// fetches.\
-    /// This method should only be called at application shut-down.
-    /// @return always `true`
-    public boolean awaitTermination() {
-        this.pool.shutdownNow();
-        logger.debug("Operation executor status: Terminated");
-        return true;
+    @Override
+    public CompletableFuture<Void> getShutdownFuture() {
+        return this.shutdownComplete;
     }
+
+    @Override
+    public void initiateShutdown() {
+        logger.info("Tree operation scheduler shutdown requested");
+        this.pool.shutdown();
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
+    }
+
+    @Override
+    public boolean timedAwaitTermination() throws InterruptedException {
+        boolean poolTerminated = this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS);
+        logger.info("Operation executor: " + ((poolTerminated) ? "terminated" : "running"));
+        if (poolTerminated) {
+            this.shutdownComplete.complete(null);
+        }
+        return poolTerminated;
+    }
+
+    @Override
+    public void unlimitedAwaitTermination(ExecutorService executor) {
+        CompletableFuture<Void> terminated = CompletableFuture.supplyAsync(() -> {
+            try {
+                awaitExecutorTermination(pool);
+            } catch (InterruptedException e) {
+                throw new CompletionException(e);
+            }
+            return null;
+        }, executor);
+        terminated.whenCompleteAsync((result, error) -> {
+            if (error == null) {
+                shutdownComplete.complete(null);
+            }
+        }, Platform::runLater);
+    }
+
+    @Override
+    public AvailabilityStatus getAvailability() {
+        return this.availability;
+    }
+
+    @Override
+    public void forceShutdown() {
+        logger.warning("Tree operation scheduler shutdown was forced. Terminating executor immediately.");
+        this.pool.shutdownNow();
+    }
+    // endregion
+
 
     /// Allows other components to queue tree building operations by passing
     /// an `OperationRequest`. Incoming requests are always applied, but only queued if they cannot be

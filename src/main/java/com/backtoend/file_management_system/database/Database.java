@@ -252,35 +252,74 @@ public class Database implements IRequiresShutdown {
     // endregion
 
     // region Interface Implementation
-    /// Shuts down read and write executor.
-    /// This method should **only** be called if no other service is
-    /// currently shutting down. The database is the **last** service to
-    /// shut down as other service classes such as {@link com.backtoend.file_management_system.service.ScanImportRewrite}
-    /// depend on these executors to be running and available.
     @Override
-    public CompletableFuture<Boolean> initiateShutdown() {
-        logger.warning("Database shut-down initiated. Shutting down executor services.");
-        readExecutor.shutdown();
-        writeExecutor.shutdown();
-        availability = AvailabilityStatus.SHUTTING_DOWN;
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                boolean readTerminated = readExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
-                boolean writeTerminated = writeExecutor.awaitTermination(maxShutDownTime, TimeUnit.SECONDS);
-                logger.debug("Read executor: " + ((readTerminated) ? "Terminated" : "Busy"));
-                logger.debug("Write executor: " + ((writeTerminated) ? "Terminated" : "Busy"));
-                if (readTerminated && writeTerminated) {
-                    Platform.runLater(() -> this.shutdownComplete.complete(null));
-                }
-                return readTerminated && writeTerminated;
-            } catch (InterruptedException e) {
-                logger.error("Interrupted while awaiting proper executor shut-down:", e);
-                Thread.currentThread().interrupt();
-                throw new CompletionException(e);
-            }
-        });
+    public void setStatus(AvailabilityStatus status) {
+        this.availability = status;
     }
 
+    @Override
+    public CompletableFuture<Void> getShutdownFuture() {
+        return this.shutdownComplete;
+    }
+
+    @Override
+    public void initiateShutdown() {
+        logger.info("Database service shutdown requested");
+        this.readExecutor.shutdown();
+        this.writeExecutor.shutdown();
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
+    }
+
+    @Override
+    public boolean timedAwaitTermination() throws InterruptedException {
+        boolean readTerminated = this.readExecutor.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS);
+        boolean writeTerminated = this.writeExecutor.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS);
+        logger.info("Read executor: " + ((readTerminated) ? "terminated" : "running"));
+        logger.info("Write executor: " + ((writeTerminated) ? "terminated" : "running"));
+        if (readTerminated && writeTerminated) {
+            this.shutdownComplete.complete(null);
+        }
+        return readTerminated && writeTerminated;
+    }
+
+    @Override
+    public void unlimitedAwaitTermination(ExecutorService executor) {
+        CompletableFuture<Void> readTerminated = CompletableFuture.supplyAsync(() -> {
+            try {
+                awaitExecutorTermination(readExecutor);
+            } catch(InterruptedException e) {
+                throw new CompletionException(e);
+            }
+            return null;
+        }, executor);
+        CompletableFuture<Void> writeTerminated = CompletableFuture.supplyAsync(() -> {
+            try {
+                awaitExecutorTermination(writeExecutor);
+            } catch (InterruptedException e) {
+                throw new CompletionException(e);
+            }
+            return null;
+        }, executor);
+        CompletableFuture<Void> allTerminated =  CompletableFuture.allOf(readTerminated, writeTerminated);
+        allTerminated.whenCompleteAsync((result, error) -> {
+            if (error == null) {
+                shutdownComplete.complete(null);
+            }
+        }, Platform::runLater);
+    }
+
+    @Override
+    public AvailabilityStatus getAvailability() {
+        return this.availability;
+    }
+
+    @Override
+    public void forceShutdown() {
+        logger.warning("Database shutdown was forced. Terminating both executors immediately.");
+        this.readExecutor.shutdownNow();
+        this.writeExecutor.shutdownNow();
+    }
+    // endregion
     /// Asynchronously waits for 10s to check if read and write executors have terminated (10s per
     /// executor).
     /// @return `true` if both executor services have terminated, otherwise `false`.
@@ -308,24 +347,6 @@ public class Database implements IRequiresShutdown {
             return false;
         }
     }
-
-    @Override
-    public CompletableFuture<Void> awaitShutdown() {
-        return this.shutdownComplete;
-    }
-
-    @Override
-    public void forceShutDown() {
-        logger.warning("Database shutdown was forced. Terminating all executors immediately.");
-        readExecutor.shutdownNow();
-        writeExecutor.shutdownNow();
-    }
-
-    @Override
-    public void setStatus(AvailabilityStatus status) {
-        this.availability = status;
-    }
-    // endregion
 
     // === Private Helper Methods === \\
 

@@ -60,58 +60,58 @@ public class DirectoryHandler implements IRequiresShutdown {
 
     // region Interface Implementation
     @Override
-    public CompletableFuture<Boolean> initiateShutdown() {
-        logger.warning("Directory handler shutdown initiated");
-        this.pool.shutdownNow();
-        this.availability = AvailabilityStatus.SHUTTING_DOWN;
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                if (pool.awaitTermination(maxShutDownTime, TimeUnit.SECONDS)) {
-                    Platform.runLater(() -> this.shutdownComplete.complete(null));
-                    return true;
-                }
-                return false;
-            } catch (InterruptedException e) {
-                logger.error("Interrupted while awaiting proper executor shutdown:", e);
-                Thread.currentThread().interrupt();
-                throw new CompletionException(e);
-            }
-        });
-    }
-
-    @Override
-    public CompletableFuture<Void> awaitShutdown() { return this.shutdownComplete; }
-
-    @Override
-    public void forceShutDown() {
-        logger.warning("Directory handler forced to shut down. Terminating executor immediately.");
-        this.pool.shutdownNow();
-    }
-
-    @Override
     public void setStatus(AvailabilityStatus status) {
         this.availability = status;
     }
-    /// Interface implementation. Checks if {@link #pool} has terminated, waits up to 10 seconds.
-    /// This method should not be called on the FX thread.
-    /// @return `true` if `pool` has shut down, otherwise `false`
-    public boolean awaitTermination() {
-        if (!this.isShuttingDown) {
-            this.shutdown();
-        }
-        try {
-            boolean terminated = this.pool.awaitTermination(10, TimeUnit.SECONDS);
-            logger.debug("Parse executor status: " + ((terminated) ? "Terminated" : "Busy"));
-            return terminated;
-        } catch (InterruptedException e) {
-            logger.error(
-                    "Unable to shut down directory parse executor service:",
-                    e
-            );
-            Thread.currentThread().interrupt();
-            return false;
-        }
+
+    @Override
+    public CompletableFuture<Void> getShutdownFuture() { return this.shutdownComplete; }
+
+    @Override
+    public void initiateShutdown() {
+        logger.info("Directory handler shutdown requested");
+        this.pool.shutdown();
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
     }
+
+    @Override
+    public boolean timedAwaitTermination() throws InterruptedException {
+        boolean poolTerminated = this.pool.awaitTermination(this.maxShutDownTime, TimeUnit.SECONDS);
+        logger.info("Directory executor: " + ((poolTerminated) ? "terminated" : "running"));
+        if (poolTerminated) {
+            this.shutdownComplete.complete(null);
+        }
+        return poolTerminated;
+    }
+
+    @Override
+    public void unlimitedAwaitTermination(ExecutorService executor) {
+        CompletableFuture<Void> terminated = CompletableFuture.supplyAsync(() -> {
+            try {
+                awaitExecutorTermination(pool);
+            } catch (InterruptedException e) {
+                throw new CompletionException(e);
+            }
+            return null;
+        }, executor);
+        terminated.whenCompleteAsync((result, error) -> {
+            if (error == null) {
+                shutdownComplete.complete(null);
+            }
+        }, Platform::runLater);
+    }
+
+    @Override
+    public AvailabilityStatus getAvailability() {
+        return this.availability;
+    }
+
+    @Override
+    public void forceShutdown() {
+        logger.warning("Directory handler shutdown was forced. Terminating executor immediate.y");
+        this.pool.shutdownNow();
+    }
+    // endregion
 
     // === Utility Methods === \\
 

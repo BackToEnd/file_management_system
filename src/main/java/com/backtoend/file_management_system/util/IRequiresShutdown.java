@@ -3,48 +3,13 @@ package com.backtoend.file_management_system.util;
 import javafx.application.Platform;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /// Interface to assist with classes containing an {@link java.util.concurrent.ExecutorService};
 /// provides common methods to be implemented by all of them
 /// @author Rogue049
 public interface IRequiresShutdown {
-    /// Returns the `CompletableFuture` created by every class that requires
-    /// a proper shut-down. The `CompletableFuture` is completed by the service
-    /// class as soon as it has successfully shut down. This method should
-    /// only be called from {@link com.backtoend.file_management_system.MainApplication},
-    /// after creating all instances of classes implementing this interface.
-    /// @return a `CompletableFuture` that is completed as soon as this
-    /// service has shut down
-    CompletableFuture<Void> awaitShutdown();
-
-    /// Tells this class to shut down its executors or ongoing processes.
-    /// @return  a completable future that completes with the value `true` if
-    /// the service was shut down within the shutdown timer specified
-    /// in the constructor, and otherwise completes with the value
-    /// `false`. Completes exceptionally if an {@link InterruptedException}
-    /// is thrown.
-    CompletableFuture<Boolean> initiateShutdown();
-
-    /// Tells this class to terminate all processes immediately.
-    /// This method should never have to be called, ideally. When implementing
-    /// this method, a warning should be printed in the logs.
-    void forceShutDown();
-
-    /// Updates this class's availability status
-    /// @param status the new status
-    void setStatus(AvailabilityStatus status);
-
-    /// Default method that should be called in the constructor of
-    /// any class implementing this interface; automatically
-    /// marks the instance as `OFFLINE` if the completable future returned
-    /// by {@link #awaitShutdown()} completes without exception.
-    default void markTerminated() {
-        awaitShutdown().whenComplete((result, error) -> {
-            if (error == null) {
-                Platform.runLater(() -> setStatus(AvailabilityStatus.OFFLINE));
-            }
-        });
-    }
 
     /// Enum tracking all possible availability states of any class
     /// implementing this interface:
@@ -62,4 +27,54 @@ public interface IRequiresShutdown {
         SHUTTING_DOWN,
         OFFLINE
     }
+
+    // === Utility Methods === \\
+    // region
+    /// Updates this class's availability status
+    /// @param status the new status
+    void setStatus(AvailabilityStatus status);
+
+    /// Returns the `CompletableFuture` created by every class that requires
+    /// a proper shut-down. The `CompletableFuture` is completed by the service
+    /// class as soon as it has successfully shut down. This method should
+    /// only be called from {@link com.backtoend.file_management_system.MainApplication},
+    /// after creating all instances of classes implementing this interface.
+    /// @return a `CompletableFuture` that is completed as soon as this
+    /// service has shut down
+    CompletableFuture<Void> getShutdownFuture();
+
+    /// Tells this class to shut down its executors or ongoing processes.
+    void initiateShutdown();
+
+    boolean timedAwaitTermination() throws InterruptedException;
+
+    void unlimitedAwaitTermination(ExecutorService executeOn);
+
+    AvailabilityStatus getAvailability();
+
+    /// Tells this class to terminate all processes immediately.
+    /// This method should never have to be called, ideally. When implementing
+    /// this method, a warning should be printed in the logs.
+    void forceShutdown();
+
+    // endregion
+
+    // === Default Methods === \\
+    // region
+    /// Default method that should be called in the constructor of
+    /// any class implementing this interface; automatically
+    /// marks the instance as `OFFLINE` if the completable future returned
+    /// by {@link #getShutdownFuture()} completes without exception.
+    default void markTerminated() {
+        getShutdownFuture().whenComplete((result, error) -> {
+            if (error == null) {
+                Platform.runLater(() -> setStatus(AvailabilityStatus.OFFLINE));
+            }
+        });
+    }
+
+    default void awaitExecutorTermination(ExecutorService executor) throws InterruptedException {
+        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.SECONDS);
+    }
+    // endregion
 }

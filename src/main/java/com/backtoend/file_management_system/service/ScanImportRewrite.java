@@ -10,6 +10,8 @@ import java.text.MessageFormat;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /// Scan-Import service class. Maintains scan-import workflows.
 /// Only one instance of this class should exist at a time.\
@@ -25,6 +27,9 @@ public class ScanImportRewrite implements IRequiresShutdown {
     private final int maxOngoingScans;
     private final HashSet<String> currentTargetPaths;
     private Instant shutdownTimerStartedAt;
+    private final ExecutorService scanImportExecutor = Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("shutdown-worker-", 1).factory()
+    );
 
     public ScanImportRewrite(int untilTimeout, int maxOngoingScans) {
         this.untilTimeout = untilTimeout;
@@ -37,49 +42,44 @@ public class ScanImportRewrite implements IRequiresShutdown {
     }
 
     // === Interface Implementation === \\
-    // TODO: no idea what this thing is supposed to return, or how.
-    @Override
-    public CompletableFuture<Boolean> initiateShutdown() {
-        logger.warning("Scan import service is being shut down. Awaiting pending tasks.");
-        this.shutdownTimerStartedAt = Instant.now();
-        switch (this.availability) {
-            case BUSY:
-                logger.info("Scan-import-service shutdown initiated. Pending tasks: " + this.currentTargetPaths.size());
-                this.availability = AvailabilityStatus.SHUTTING_DOWN;
-                this.shutdownCompleted.whenComplete((result, error) -> {
-                    Instant shutdownCEnded = Instant.now();
-                    logger.debug(MessageFormat.format(
-                            "Scan-import-service was shut down in {0}s",
-                            this.shutdownTimerStartedAt.minusSeconds(shutdownCEnded.getEpochSecond())
-                    ));
-                    this.availability = AvailabilityStatus.OFFLINE;
-                });
-                break;
-            case AVAILABLE:
-                logger.info("No pending tasks, going offline");
-                this.availability = AvailabilityStatus.OFFLINE;
-                this.shutdownCompleted.complete(null);
-                break;
-        }
-        return null;
-    }
-
-    @Override
-    public CompletableFuture<Void> awaitShutdown() { return this.shutdownCompleted; }
-
-    // TODO: working on it :')
-    @Override
-    public void forceShutDown() {
-        logger.warning("Scan-import-service was forced to shut down. Terminating all ongoing tasks.");
-        this.availability = AvailabilityStatus.OFFLINE;
-        Thread.currentThread().interrupt();
-    }
-
+    // region
     @Override
     public void setStatus(AvailabilityStatus status) {
         this.availability = status;
     }
 
+    @Override
+    public CompletableFuture<Void> getShutdownFuture() {
+        return this.shutdownCompleted;
+    }
+
+    @Override
+    public void initiateShutdown() {
+        logger.info("Scan-import service shutdown requested");
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
+    }
+
+    @Override
+    public boolean timedAwaitTermination() throws InterruptedException {
+        // TODO
+        return false;
+    }
+
+    @Override
+    public void unlimitedAwaitTermination(ExecutorService executor) {
+        // TODO
+    }
+
+    @Override
+    public AvailabilityStatus getAvailability() {
+        return this.availability;
+    }
+
+    @Override
+    public void forceShutdown() {
+        logger.warning("Scan-import shutdown was forced. Terminating all ongoing operations immediately.");
+    }
+    // endregion
     // === Utility Methods === \\
 
     // === Private Helper Methods === \\

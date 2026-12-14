@@ -5,6 +5,11 @@
 ## Overview
 Improving the scan-import workflow to allow multiple active scans running concurrently, also doing some general bug fixes along the way.
 ## Changes
+### 2026-12-14
+- Discovered problems about `OverviewController`'s `TreeTableView`:
+	- The tree does not properly update when scanning the parent directory of a known, rendered item until the newly scanned parent directory is expanded
+	- `TreeOperationExecutor` draws data from `OverviewController` to determine if one item is the descendant of another instead of pulling this information from the database
+	- Newly scanned directories do not directly update the tree, they need to go through `TreeOperationScheduler` first, even though the data on all items included by the directory scan already exists: if a known, rendered item is scanned, it can be updated from the scanned data directly, and its children can immediately be created based on information obtained during the scan-import process.
 ### 2026-12-10
 - Defined the core goal of the shut-down process better:
 	- `MainApplication` should handle the shut-down process by terminating the JVM after every service has shut down
