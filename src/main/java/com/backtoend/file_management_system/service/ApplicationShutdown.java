@@ -1,15 +1,15 @@
 package com.backtoend.file_management_system.service;
 
 import com.backtoend.file_management_system.MainApplication;
+import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
+import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
+import com.sun.tools.javac.Main;
 import javafx.application.Platform;
 
 import java.time.Instant;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
 /// Helper class providing various methods to handle application shutdown
 public class ApplicationShutdown {
@@ -89,7 +89,30 @@ public class ApplicationShutdown {
 
     // === Private Helper Methods === \\
     // region
-    private static void handleScanImport() {
+    private static void handleTreeSchedulerShutdown() {
+        TreeOperationScheduler scheduler = MainApplication.getTreeOperationScheduler();
+        shutdownService(scheduler);
+        CompletableFuture.supplyAsync(() -> {
+            return awaitTermination(scheduler);
+        }, shutdownExecutor)
+                .handle((result, error) -> {
+                    handleAwaitTerminationResult(error, scheduler);
+                    return (result != null) ? result
+                            : scheduler.getAvailability() == IRequiresShutdown.AvailabilityStatus.OFFLINE;
+                })
+                .thenApplyAsync((result) -> {
+                    if (!result) {
+                        return handleTerminationTimeout(scheduler);
+                    }
+                    return true;
+                }, shutdownExecutor)
+                .whenCompleteAsync((result, error) -> {
+                    if (error != null || !result) {
+                        handleForcedTerminationTimeout(scheduler, error);
+                    }
+                }, shutdownExecutor);
+    }
+    private static void handleScanImportShutdown() {
         ScanImportRewrite scanImport = MainApplication.getScanImport();
         shutdownService(scanImport);
         CompletableFuture.supplyAsync(() -> {
@@ -100,15 +123,82 @@ public class ApplicationShutdown {
                     return (result != null) ? result
                             : scanImport.getAvailability() == IRequiresShutdown.AvailabilityStatus.OFFLINE;
                 })
+                .whenCompleteAsync((result, error) -> {
+                    boolean forceQuit = false;
+                    if (error != null || !result) {
+                        forceQuit = userDemandsForceQuitting(scanImport);
+                    }
+                    if (result || forceQuit) {
+                        shutdownDependantServices();
+                    } else {
+                        handleScanImportShutdown();
+                    }
+                }, shutdownExecutor);
+    }
+
+    private static void shutdownDependantServices() {
+        Database db = MainApplication.getDbInstance();
+        DirectoryHandler dir = MainApplication.getDirHandler();
+        int maxShutdownTimeout = Math.max(dir.getShutdownTimeout(), db.getShutdownTimeout());
+        CompletableFuture<Void> bothShutDown = CompletableFuture.allOf(dbShutdown, dirHandlerShutdown);
+        handleDatabaseShutdown();
+        handleDirHandlerShutdown();
+        CompletableFuture<Boolean> timedWaiting =
+                bothShutDown.copy()
+                        .thenApply(result -> true)
+                        .completeOnTimeout(
+                            false,
+                                maxShutdownTimeout,
+                                TimeUnit.SECONDS
+                        );
+    }
+
+    private static void handleDatabaseShutdown() {
+        Database db = MainApplication.getDbInstance();
+        shutdownService(db);
+        CompletableFuture.supplyAsync(() -> {
+            return awaitTermination(db);
+        }, shutdownExecutor)
+                .handle((result, error) -> {
+                    handleAwaitTerminationResult(error, db);
+                    return (result != null) ? result
+                            : db.getAvailability() == IRequiresShutdown.AvailabilityStatus.OFFLINE;
+                })
                 .thenApplyAsync((result) -> {
                     if (!result) {
-                        return handleTerminationTimeout(scanImport);
+                        return handleTerminationTimeout(db);
                     }
                     return true;
                 }, shutdownExecutor)
-                .handle((result, error) -> {
+                .whenCompleteAsync((result, error) -> {
+                    if (error != null || !result) {
+                        handleForcedTerminationTimeout(db, error);
+                    }
+                },shutdownExecutor);
+    }
 
+    private static void handleDirHandlerShutdown() {
+        DirectoryHandler dirHandler = MainApplication.getDirHandler();
+        shutdownService(dirHandler);
+        CompletableFuture.supplyAsync(() -> {
+            return awaitTermination(dirHandler);
+        }, shutdownExecutor)
+                .handle((result, error) -> {
+                    handleAwaitTerminationResult(error, dirHandler);
+                    return (result != null) ? result
+                            : dirHandler.getAvailability() == IRequiresShutdown.AvailabilityStatus.OFFLINE;
                 })
+                .thenApplyAsync((result) -> {
+                    if (!result) {
+                        return handleTerminationTimeout(dirHandler);
+                    }
+                    return true;
+                }, shutdownExecutor)
+                .whenCompleteAsync((result, error) -> {
+                    if (error != null || !result) {
+                        handleForcedTerminationTimeout(dirHandler, error);
+                    }
+                }, shutdownExecutor);
     }
 
     private static boolean shutDownSuccessfully(IRequiresShutdown handle) {
@@ -192,6 +282,21 @@ public class ApplicationShutdown {
     private static boolean handleTerminationTimeout(IRequiresShutdown instance) {
         Platform.runLater(instance::forceShutdown);
         return awaitTermination(instance);
+    }
+
+    private static void handleForcedTerminationTimeout(IRequiresShutdown instance, Throwable error) {
+        if (error != null) {
+            logger.error(
+                    "Service " + instance.getClass().getName()
+                    + " repeatedly failed to shut down. Error(s):",
+                    unwrapException(error)
+            );
+        } else {
+            logger.warning(
+                    "Service " + instance.getClass().getName()
+                    + " repeatedly timed out while shutting down."
+            );
+        }
     }
 
     private static void terminate() {

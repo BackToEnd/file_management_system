@@ -111,6 +111,11 @@ public class DirectoryHandler implements IRequiresShutdown {
         logger.warning("Directory handler shutdown was forced. Terminating executor immediate.y");
         this.pool.shutdownNow();
     }
+
+    @Override
+    public int getShutdownTimeout() {
+        return this.maxShutDownTime;
+    }
     // endregion
 
     // === Utility Methods === \\

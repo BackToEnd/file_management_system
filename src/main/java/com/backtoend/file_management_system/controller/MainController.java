@@ -171,7 +171,6 @@ public class MainController {
                 logger.debug(
                         "Awaiting all executor service shutdowns on background thread"
                 );
-                MainController.staticOverview.scheduler().awaitTermination();
                 boolean canShutDown = false;
                 boolean dbShutDown = false;
                 int preventSoftlock = 0;

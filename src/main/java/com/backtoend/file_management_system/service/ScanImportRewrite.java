@@ -79,6 +79,11 @@ public class ScanImportRewrite implements IRequiresShutdown {
     public void forceShutdown() {
         logger.warning("Scan-import shutdown was forced. Terminating all ongoing operations immediately.");
     }
+
+    @Override
+    public int getShutdownTimeout() {
+        return this.untilTimeout;
+    }
     // endregion
     // === Utility Methods === \\
 

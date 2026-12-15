@@ -132,6 +132,11 @@ public class TreeOperationScheduler implements IRequiresShutdown {
         logger.warning("Tree operation scheduler shutdown was forced. Terminating executor immediately.");
         this.pool.shutdownNow();
     }
+
+    @Override
+    public int getShutdownTimeout() {
+        return this.maxShutDownTime;
+    }
     // endregion
 
 

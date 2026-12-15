@@ -57,6 +57,8 @@ public interface IRequiresShutdown {
     /// this method, a warning should be printed in the logs.
     void forceShutdown();
 
+    int getShutdownTimeout();
+
     // endregion
 
     // === Default Methods === \\
