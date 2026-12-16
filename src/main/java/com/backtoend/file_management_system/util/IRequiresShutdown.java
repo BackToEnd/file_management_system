@@ -59,6 +59,8 @@ public interface IRequiresShutdown {
 
     int getShutdownTimeout();
 
+    boolean isTerminated();
+
     // endregion
 
     // === Default Methods === \\

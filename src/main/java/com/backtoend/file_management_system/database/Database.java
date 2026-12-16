@@ -324,6 +324,11 @@ public class Database implements IRequiresShutdown {
     public int getShutdownTimeout() {
         return this.maxShutDownTime;
     }
+
+    @Override
+    public boolean isTerminated() {
+        return this.readExecutor.isTerminated() && this.writeExecutor.isTerminated();
+    }
     // endregion
     /// Asynchronously waits for 10s to check if read and write executors have terminated (10s per
     /// executor).

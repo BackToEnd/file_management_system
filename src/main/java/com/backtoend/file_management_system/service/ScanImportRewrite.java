@@ -84,6 +84,11 @@ public class ScanImportRewrite implements IRequiresShutdown {
     public int getShutdownTimeout() {
         return this.untilTimeout;
     }
+
+    @Override
+    public boolean isTerminated() {
+        return this.scanImportExecutor.isTerminated();
+    }
     // endregion
     // === Utility Methods === \\
 

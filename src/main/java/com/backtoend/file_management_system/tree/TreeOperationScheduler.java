@@ -137,6 +137,11 @@ public class TreeOperationScheduler implements IRequiresShutdown {
     public int getShutdownTimeout() {
         return this.maxShutDownTime;
     }
+
+    @Override
+    public boolean isTerminated() {
+        return this.pool.isTerminated();
+    }
     // endregion
 
 
