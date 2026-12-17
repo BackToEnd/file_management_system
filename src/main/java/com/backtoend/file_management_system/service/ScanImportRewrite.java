@@ -5,13 +5,12 @@ import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.util.I18n;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
+import javafx.application.Platform;
 
 import java.text.MessageFormat;
 import java.time.Instant;
 import java.util.HashSet;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
 /// Scan-Import service class. Maintains scan-import workflows.
 /// Only one instance of this class should exist at a time.\
@@ -56,18 +55,36 @@ public class ScanImportRewrite implements IRequiresShutdown {
     @Override
     public void initiateShutdown() {
         logger.info("Scan-import service shutdown requested");
+        this.scanImportExecutor.shutdown();
         this.availability = AvailabilityStatus.SHUTTING_DOWN;
     }
 
     @Override
     public boolean timedAwaitTermination() throws InterruptedException {
-        // TODO
-        return false;
+        boolean terminated = this.scanImportExecutor.awaitTermination(this.untilTimeout, TimeUnit.SECONDS);
+        logger.info("Scan-import executor: " + ((terminated) ? "terminated" : "running"));
+        if (terminated) {
+            this.shutdownCompleted.complete(null);
+        }
+        return terminated;
     }
 
     @Override
     public void unlimitedAwaitTermination(ExecutorService executor) {
-        // TODO
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                awaitExecutorTermination(scanImportExecutor);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new CompletionException(e);
+            }
+            return null;
+        }, executor)
+                .whenCompleteAsync((result, error) -> {
+                    if (error == null) {
+                        shutdownCompleted.complete(null);
+                    }
+                }, Platform::runLater);
     }
 
     @Override
@@ -78,6 +95,7 @@ public class ScanImportRewrite implements IRequiresShutdown {
     @Override
     public void forceShutdown() {
         logger.warning("Scan-import shutdown was forced. Terminating all ongoing operations immediately.");
+        this.scanImportExecutor.shutdownNow();
     }
 
     @Override
@@ -87,7 +105,11 @@ public class ScanImportRewrite implements IRequiresShutdown {
 
     @Override
     public boolean isTerminated() {
-        return this.scanImportExecutor.isTerminated();
+        boolean isTerminated = this.scanImportExecutor.isTerminated();
+        if (isTerminated) {
+            this.shutdownCompleted.complete(null);
+        }
+        return isTerminated;
     }
     // endregion
     // === Utility Methods === \\

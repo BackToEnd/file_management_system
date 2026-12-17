@@ -288,6 +288,7 @@ public class Database implements IRequiresShutdown {
             try {
                 awaitExecutorTermination(readExecutor);
             } catch(InterruptedException e) {
+                Thread.currentThread().interrupt();
                 throw new CompletionException(e);
             }
             return null;
@@ -296,6 +297,7 @@ public class Database implements IRequiresShutdown {
             try {
                 awaitExecutorTermination(writeExecutor);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 throw new CompletionException(e);
             }
             return null;
@@ -327,7 +329,11 @@ public class Database implements IRequiresShutdown {
 
     @Override
     public boolean isTerminated() {
-        return this.readExecutor.isTerminated() && this.writeExecutor.isTerminated();
+        boolean isTerminated = this.readExecutor.isTerminated() && this.writeExecutor.isTerminated();
+        if (isTerminated) {
+            this.shutdownComplete.complete(null);
+        }
+        return isTerminated;
     }
     // endregion
     /// Asynchronously waits for 10s to check if read and write executors have terminated (10s per

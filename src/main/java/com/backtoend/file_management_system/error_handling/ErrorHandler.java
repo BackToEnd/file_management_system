@@ -127,7 +127,7 @@ public class ErrorHandler implements IShowModal {
             logger.error("Unable to display error modal. Terminating application.", e);
         } finally {
             if (isFatal) {
-                MainController.terminate();
+                MainApplication.shutDown();
             }
             this.isAvailable = true;
         }

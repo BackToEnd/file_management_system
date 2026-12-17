@@ -90,6 +90,7 @@ public class DirectoryHandler implements IRequiresShutdown {
             try {
                 awaitExecutorTermination(pool);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 throw new CompletionException(e);
             }
             return null;
@@ -119,7 +120,11 @@ public class DirectoryHandler implements IRequiresShutdown {
 
     @Override
     public boolean isTerminated() {
-        return this.pool.isTerminated();
+        boolean isTerminated = this.pool.isTerminated();
+        if (isTerminated) {
+            this.shutdownComplete.complete(null);
+        }
+        return isTerminated;
     }
     // endregion
 

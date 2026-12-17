@@ -9,8 +9,11 @@ import javafx.application.Platform;
 
 import javax.swing.plaf.basic.ComboPopup;
 import java.text.MessageFormat;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.concurrent.*;
 
 /// Helper class providing various methods to handle application shutdown
@@ -24,7 +27,7 @@ public class ApplicationShutdown {
     private static final ExecutorService shutdownExecutor = Executors.newThreadPerTaskExecutor(
             Thread.ofVirtual().name("shutdown-worker-", 1).factory()
     );
-    private static Instant shutdownInitiatedAt;
+    private static Instant shutdownInitiatedAt = null;
     private static final HashMap<IRequiresShutdown, ShutdownState> serviceStates = new HashMap<>();
 
     private ApplicationShutdown() { }
@@ -63,6 +66,20 @@ public class ApplicationShutdown {
     public static void initiateShutdown() {
         logger.info("Initiating application shutdown");
         shutdownInitiatedAt = Instant.now();
+        CompletableFuture<ShutdownState> scanImportShutdown = attemptScanImportShutdown();
+        CompletableFuture<ShutdownState> treeShutdown = shutdownMinorService(tree);
+        CompletableFuture.allOf(scanImportShutdown, treeShutdown)
+                .handle((result, exception) -> {
+                    if (exception != null) {
+                        logger.error(
+                                "Unable to finalize shutdown process. Printing unpacked exception:",
+                                "initiateShutdown",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                    }
+                    return null;
+                });
     }
 
     // === Private Helper Methods === \\
@@ -71,24 +88,193 @@ public class ApplicationShutdown {
     private static CompletableFuture<ShutdownState> attemptScanImportShutdown() {
         scan.initiateShutdown();
         scan.unlimitedAwaitTermination(shutdownExecutor);
-        return null;
+        return CompletableFuture.supplyAsync(() -> {
+            if (scan.isTerminated()) {
+                return ShutdownState.COMPLETE;
+            }
+            try {
+                updateServiceState(scan, ShutdownState.TIMED_WAITING);
+                return scan.timedAwaitTermination() ? ShutdownState.COMPLETE : ShutdownState.TIMED_FAILED;
+            } catch (InterruptedException e) {
+                logger.warning(
+                        "Interrupted while attempting to shut down scan-import service",
+                        "attemptScanImportShutdown {supplyAsync-1}",
+                        ApplicationShutdown.class.getName()
+                );
+                Thread.currentThread().interrupt();
+                throw new CompletionException(e);
+            }
+        }, shutdownExecutor)
+                .handle((result, exception) -> {
+                    if (exception != null) {
+                        logger.error(
+                                "Unable to await shutdown of scan-import service",
+                                "attemptScanImportShutdown {handle-1}",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                        return scan.isTerminated() ? ShutdownState.COMPLETE : ShutdownState.EXCEPTIONAL;
+                    }
+                    return Objects.requireNonNullElseGet(
+                            result,
+                            () -> scan.isTerminated() ? ShutdownState.COMPLETE : ShutdownState.TIMED_FAILED
+                    );
+                })
+                .thenApplyAsync(result -> {
+                    if (scan.isTerminated()) {
+                        return null;
+                    }
+                    try {
+                        return userRequestsForcedShutdown();
+                    } catch (InterruptedException e) {
+                        logger.warning(
+                                "Interrupted while awaiting user input",
+                                "attemptScanImportShutdown {thenApplyAsync-1}",
+                                ApplicationShutdown.class.getName()
+                        );
+                        Thread.currentThread().interrupt();
+                        throw new CompletionException(e);
+                    }
+                }, shutdownExecutor)
+                .handle((result, exception) -> {
+                    if (exception != null) {
+                        logger.error(
+                                "Unable to wait for user input; detaulting to forcing a shut-down",
+                                "attemptScanImportShutdown {handle-2}",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                        return true;
+                    }
+                    return result;
+                })
+                .thenComposeAsync((result) -> {
+                    if (result != null && !result) {
+                        return attemptScanImportShutdown();
+                    }
+                    return shutdownScanImportDependencies();
+                }, shutdownExecutor)
+                .handle((result, exception) -> {
+                    if (scan.isTerminated()) {
+                        return ShutdownState.COMPLETE;
+                    }
+                    if (exception != null) {
+                        logger.error(
+                                "Something went wrong while either reattempting the scan-import shutdown, " +
+                                        "trying to force it, or trying to shut down dependencies",
+                                "attemptingScanImportShutdown {handle-3}",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                        return ShutdownState.EXCEPTIONAL;
+                    }
+                    logger.warning(
+                            "Scan-import could not be shut down by any means. Something is horribly wrong.",
+                            "attemptingScanImportShutdown {handle-3}",
+                            ApplicationShutdown.class.getName()
+                    );
+                    return ShutdownState.FORCING_FAILED;
+                });
     }
 
-    // TODO: Actually allow user input
-    private static boolean forceScanImportShutdown(String cause) {
-        logger.info("Scan-import could not shut down normally. This will be a modal GUI at some point," +
-                "but until then, the service will be forced to shut down by default.");
-        logger.info("Cause for this message: " + cause);
+    private static boolean userRequestsForcedShutdown() throws InterruptedException {
+        logger.info(
+                "This message will eventually be replaced with a modal interface." +
+                        "For now, this method will always be returning TRUE."
+        );
         return true;
     }
 
-    private static void logTimedWaitingFailure(String serviceName, String sourceMethod, Throwable exception) {
-        logger.error(
-                "Interrupted while waiting for " + serviceName + " to shut down. This should NEVER happen. Printing exception:",
-                sourceMethod,
-                ApplicationShutdown.class.getName(),
-                unpackException(exception)
-        );
+    private static CompletableFuture<ShutdownState> shutdownScanImportDependencies() {
+        CompletableFuture<ShutdownState> dbShutdown = shutdownMinorService(db);
+        CompletableFuture<ShutdownState> dirShutdown = shutdownMinorService(dir);
+        return CompletableFuture.allOf(dbShutdown, dirShutdown)
+                .handle((result, exception) -> {
+                    // The thrown exception is actually completely irrelevant;
+                    // it's been printed to the logs already.
+                    // The CompletableFuture returned by this method must contain a result of datatype
+                    // ShutdownState though, so .handle() has to be used, not .apply()
+                    return (scan.isTerminated()) ? ShutdownState.COMPLETE : ShutdownState.EXCEPTIONAL;
+                });
+    }
+
+    private static CompletableFuture<ShutdownState> shutdownMinorService(IRequiresShutdown instance) {
+        instance.initiateShutdown();
+        instance.unlimitedAwaitTermination(shutdownExecutor);
+        return CompletableFuture.supplyAsync(() -> {
+            if (instance.isTerminated()) {
+                return ShutdownState.COMPLETE;
+            } try {
+                updateServiceState(instance, ShutdownState.TIMED_WAITING);
+                return instance.timedAwaitTermination() ? ShutdownState.COMPLETE : ShutdownState.TIMED_FAILED;
+            } catch (InterruptedException e) {
+                logger.warning(
+                        "Interrupted while attempting to shut down " + instance.getClass(),
+                        "shutdownMinorService {supplyAsync-1}",
+                        ApplicationShutdown.class.getName()
+                );
+                Thread.currentThread().interrupt();
+                throw new CompletionException(e);
+            }
+        }, shutdownExecutor)
+                .handle((result, exception) -> {
+                    if (exception != null) {
+                        logger.error(
+                                "Unable to await shutdown of service " + instance.getClass(),
+                                "shutdownMinorService {handle-1}",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                        return instance.isTerminated() ? ShutdownState.COMPLETE : ShutdownState.EXCEPTIONAL;
+                    }
+                    return Objects.requireNonNullElseGet(
+                            result,
+                            () -> (instance.isTerminated() ? ShutdownState.COMPLETE : ShutdownState.TIMED_FAILED)
+                            );
+                    })
+                .thenApplyAsync(result -> {
+                    if (instance.isTerminated()) {
+                        return ShutdownState.COMPLETE;
+                    }
+                    updateServiceState(instance, ShutdownState.FORCING);
+                    instance.forceShutdown();
+                    try {
+                        return instance.timedAwaitTermination() ? ShutdownState.COMPLETE : ShutdownState.FORCING_FAILED;
+                    } catch (InterruptedException e) {
+                        logger.error(
+                                "Interrupted while forcing " + instance.getClass() + " to shut down",
+                                "shutdownMinorService {thenApplyAsync-1}",
+                                ApplicationShutdown.class.getName(),
+                                e
+                        );
+                        Thread.currentThread().interrupt();
+                        throw new CompletionException(e);
+                    }
+                }, shutdownExecutor)
+                .handle((result, exception) -> {
+                    if (instance.isTerminated()) {
+                        return ShutdownState.COMPLETE;
+                    }
+                    if (exception != null) {
+                        logger.error(
+                                "Unable to await forced shutdown of service " + instance.getClass()
+                                + ". Printing exception if one was thrown",
+                                "shutdownMinorService {handle-2}",
+                                ApplicationShutdown.class.getName(),
+                                exception
+                        );
+                    }
+                    logger.warning(
+                            "Service " + instance.getClass().getName() + " repeatedly timed out while shutting down." +
+                                    "This should NEVER happen. Please report.",
+                            "shutdownMinorService {handle-2}",
+                            ApplicationShutdown.class.getName()
+                    );
+                    return Objects.requireNonNullElseGet(
+                            result,
+                            () -> ShutdownState.FORCING_FAILED
+                    );
+                });
     }
 
     /// Updates the state of the given `IRequiresShutdown` instance in {@link #serviceStates}.\
@@ -155,10 +341,15 @@ public class ApplicationShutdown {
                     exception
             );
         } else {
-            logger.info(
-                    "All services were shut down successfully. Application terminating.",
-                    "initialize",
-                    ApplicationShutdown.class.getName()
+            if (shutdownInitiatedAt == null) {
+                logger.info("Successfully shut down all services. Terminating.");
+            }
+            Instant current = Instant.now();
+            Duration duration = Duration.between(shutdownInitiatedAt, current);
+            logger.info(MessageFormat.format(
+                    "Shut down all services in {0} seconds. Terminating.",
+                    duration.toMillis() / 1000.0
+                    )
             );
             Platform.runLater(Platform::exit);
         }

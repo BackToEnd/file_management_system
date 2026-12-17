@@ -101,7 +101,7 @@ public class MainController {
     /// Shut down the application
     @FXML
     private void onExit() {
-        MainController.terminate();
+        MainApplication.shutDown();
     }
 
     /// Shows a test error to verify the error modal works
@@ -122,21 +122,10 @@ public class MainController {
                     ErrorHandler showThis = new ErrorHandler();
                     showThis.showError(null, null, errorBtn.getScene().getWindow(), false);
                     MainApplication.getModalEngine().queueModal(showThis)
-                            .thenRun(MainController::terminate);
+                            .thenRun(MainApplication::shutDown);
                 }
             }
         }
-    }
-
-    // FIXME: Shut down executor services
-    /// Marks the application for termination, awaits ongoing processes to finish,
-    /// and shuts down executor services.
-    public static void terminate() {
-        MainApplication.getDbInstance().shutdown();
-        Task<Boolean> shutDown = MainController.getShutDownTask();
-        Thread thread = new Thread(shutDown);
-        thread.setDaemon(true);
-        thread.start();
     }
 
     /// Deals with an `OperationResult` obtained from a process.\
@@ -156,73 +145,5 @@ public class MainController {
             MainApplication.getDbInstance().setReady();
             this.overviewController.enableOverview();
         }
-    }
-
-    /// Creates a `Task` to asynchronously shut down executor services. This process will be repeated until
-    /// the application can either shut down successfully (all executor services have terminated), or
-    /// {@value #PREVENT_SOFTLOCK} attempts have been made.
-    /// @return the created task; the task returns `true` if all executor services have shut down, and `false`
-    /// if the shut-down was not possible.
-    private static Task<Boolean> getShutDownTask() {
-        logger.info("Shut-down initiated; shutting down executor services");
-        Task<Boolean> shutDown = new Task<>() {
-            @Override
-            protected Boolean call() {
-                logger.debug(
-                        "Awaiting all executor service shutdowns on background thread"
-                );
-                boolean canShutDown = false;
-                boolean dbShutDown = false;
-                int preventSoftlock = 0;
-                while (!canShutDown && preventSoftlock < PREVENT_SOFTLOCK) {
-                    logger.trace(
-                            "Shut-down attempt: " + preventSoftlock
-                    );
-                    canShutDown = MainApplication.getDbInstance().awaitTermination();
-                    logger.debug("Database shut down: " + dbShutDown);
-                    if (preventSoftlock == (PREVENT_SOFTLOCK / 2)) {
-                        logger.warning(MessageFormat.format(
-                                "Shut-down has been attempted {0} times; half as many times as is allowed",
-                                preventSoftlock
-                                )
-                        );
-                    }
-                    preventSoftlock++;
-                }
-                return canShutDown;
-            }
-        };
-        // TODO: What amount of error-handling can be done here?
-        shutDown.setOnCancelled(event -> {
-            logger.warning(
-                    "Shut-down has been canceled",
-                    "getShutDownTask (canceled)",
-                    MainController.class.getName()
-            );
-        });
-        shutDown.setOnFailed(event -> {
-            logger.warning(
-                    "Shut-down has failed",
-                    "getShutDownTask (failed)",
-                    MainController.class.getName()
-            );
-        });
-        shutDown.setOnSucceeded(event -> {
-            if (shutDown.getValue()) {
-                logger.info(
-                        "Successfully shut down all executor services; application shutting down",
-                        "getShutDownTask (success)",
-                        MainController.class.getName()
-                );
-                Platform.exit();
-            } else {
-                logger.warning(
-                        "Unable to shut down executor services; something might be stuck",
-                        "getShutDownTask (success)",
-                        MainController.class.getName()
-                );
-            }
-        });
-        return shutDown;
     }
 }

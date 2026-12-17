@@ -6,6 +6,7 @@ import com.backtoend.file_management_system.error_handling.ErrorHandler;
 import com.backtoend.file_management_system.database.Database;
 import com.backtoend.file_management_system.logging.AppLogger;
 import com.backtoend.file_management_system.logging.LoggingConfig;
+import com.backtoend.file_management_system.service.ApplicationShutdown;
 import com.backtoend.file_management_system.service.DirectoryHandler;
 import com.backtoend.file_management_system.service.ScanImportRewrite;
 import com.backtoend.file_management_system.tree.TreeOperationScheduler;
@@ -43,6 +44,7 @@ public class MainApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         LoggingConfig.configure();
+        ApplicationShutdown.initialize();
 
         // Loading main application
         logger.debug("Attempting to load main view FXML file");
@@ -84,7 +86,7 @@ public class MainApplication extends Application {
     public static TreeOperationScheduler getTreeOperationScheduler() { return treeOperationScheduler; }
 
     public static void shutDown() {
-        // TODO: shut down all components somehow
+        ApplicationShutdown.initiateShutdown();
     }
     
     public static void main(String[] args) {
