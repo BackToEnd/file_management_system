@@ -33,6 +33,11 @@ public interface IItemInformation {
         return Instant.ofEpochMilli(lastModified());
     }
 
+    /// Default implementation.\
+    /// Retrieves the size via {@link #size()} and transforms it into
+    /// readable values by dividing by 1000 repeatedly and appending the correct unit.
+    /// Units include KB, MB, and GB
+    /// @return the formatted size
     default String formatSize() {
         double kByte = size() / 1000;
         String result;
@@ -50,6 +55,9 @@ public interface IItemInformation {
         return result;
     }
 
+    /// Record for tracking recursive relationships of `IItemInformation` instances
+    /// @param parentItem a parent item
+    /// @param children all associated children
     record RecursiveItemInformation(
             IItemInformation parentItem, ArrayList<IItemInformation> children
     ) implements IItemInformation {

@@ -26,6 +26,7 @@ import java.util.function.Consumer;
 //  - this thing can only support one active import at a time
 //  - this thing does not properly deal with application shut-downs at all
 //  - this thing does not seem to utilize timeout mechanics for anything either
+//  This class is currently pending another rewrite. Check `ScanImportRewrite` for progress.
 /// Scan-Import service class. Maintains the entire scan-import workflow.
 /// Only one instance of this class should exist at a time.
 /// @author Rogue049

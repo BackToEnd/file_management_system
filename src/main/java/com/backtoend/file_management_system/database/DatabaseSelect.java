@@ -11,9 +11,18 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/// Database select helper class. Provides methods for retrieving information from the database.
+/// @author Rogue049
 public class DatabaseSelect {
+    /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(DatabaseSelect.class);
 
+    /// Retrieves the ID of the ID with the given path
+    /// @param path directory path to look for in the database
+    /// @param conn database connection
+    /// @return the ID of the item with the provided path, or -1 if the path was not found
+    /// @throws SQLException if the SQL operation fails, or the path is found in the database but
+    /// has a NULL-value ID
     public static int getItemId(String path, Connection conn) throws SQLException {
         int id = -1;
         String query = """
@@ -26,13 +35,20 @@ public class DatabaseSelect {
             if (result.next()) {
                 id = result.getInt("id");
                 if (result.wasNull()) {
-                    return -1;
+                    throw new SQLException(
+                            "Attempting to retrieve ID of item " + path + " returned a null-value ID"
+                    );
                 }
             }
             return id;
         }
     }
 
+    /// Checks if a provided item ID is also known as a scan location
+    /// @param itemId database ID of the item to check
+    /// @param conn database connection
+    /// @return `true` if the item's ID is also known as a scan location, otherwise `false`
+    /// @throws SQLException if the SQL operation fails
     public static boolean isScanLocation(int itemId, Connection conn) throws SQLException {
         String query = """
                 SELECT item_id FROM scan_location
@@ -45,6 +61,12 @@ public class DatabaseSelect {
         }
     }
 
+    /// Collects all items whose parent ID matches the provided parent ID
+    /// @param parentId database ID of the parent item
+    /// @param conn database connection
+    /// @return a list of all found child items, where regular items are {@link ItemRow}s and known
+    /// scan locations are {@link ScanLocation}s
+    /// @throws SQLException if the SQL operation fails
     public static ArrayList<IItemInformation> getChildrenOf(int parentId, Connection conn) throws SQLException {
         String query = """
                 SELECT *, CASE
@@ -71,6 +93,11 @@ public class DatabaseSelect {
         }
     }
 
+    /// Fetches a list of items to be appended to the root of {@link com.backtoend.file_management_system.controller.OverviewController}'s
+    /// tree table view
+    /// @param conn database connection
+    /// @return a list of all scan locations with NULL-value parent IDs
+    /// @throws SQLException if the SQL operation fails
     public static ArrayList<ScanLocation> getBaseItems(Connection conn) throws SQLException {
         String query = """
                 SELECT *, CASE
@@ -97,6 +124,12 @@ public class DatabaseSelect {
         }
     }
 
+    /// Fetches information of a provided `ItemRow`'s scan location
+    /// @param item the item whose scan location to fetch
+    /// @param conn database connection
+    /// @return a `ScanLocation` containing all information on the item's scan location, or `null` if the
+    /// item is not a known scan location
+    /// @throws SQLException if the SQL operation fails
     public static ScanLocation getScanLocationOf(ItemRow item, Connection conn) throws SQLException {
         String query = """
                 SELECT * FROM scan_location
@@ -114,6 +147,16 @@ public class DatabaseSelect {
         }
     }
 
+    /// Fetches ID and parent ID of the provided scanned item and transforms the scanned item\
+    /// Note that this method retains all information stored within `item` and only applies
+    /// database ID and parent ID from the database output to the returned `ItemRow`. If the item is
+    /// already known to the database, its entry may be outdated; `item` is assumed to contain newer information.
+    /// into an `ItemRow`
+    /// @param item information of a newly scanned item
+    /// @param conn database connection
+    /// @return an `ItemRow` of information provided by `item` and database output, or `null` if the
+    /// item is not known.
+    /// @throws SQLException if the SQL operation fails
     public static ItemRow getInfo(ScannedItem item, Connection conn) throws SQLException {
         String query = """
                 SELECT id, parent FROM item
@@ -134,6 +177,14 @@ public class DatabaseSelect {
         }
     }
 
+    /// Retrieves all information on a database item ID.\
+    /// Note that passing this method an invalid item ID may result in unforeseeable
+    /// {@link NullPointerException}s or `SQLException`s.
+    /// @param id database ID of the item to fetch
+    /// @param conn database connection
+    /// @return `ItemRow` of the provided item ID, or `ScanLocation` if the item is also
+    /// a scan location
+    /// @throws SQLException if the SQL operation fails
     public static IItemInformation getAllInfo(int id, Connection conn) throws SQLException {
         String itemRowQuery = """
                 SELECT *, CASE
@@ -155,7 +206,24 @@ public class DatabaseSelect {
         }
     }
 
-    public static HashMap<String, Integer> reverseEngineerParents(String parentPath, Connection conn) throws SQLException {
+    /// Fetches all items from the DB whose paths may be descendants of the provided parent path
+    /// by first formatting the path using {@link DirectoryHandler#escapePath(String)} and appending
+    /// a '%', SQL's pattern for matching an undefined number of symbols in its place.\
+    /// Providing the parent path of 'C:\Users\YourName\Documents\' will cause the following items
+    /// to be included in the database fetch:
+    /// - 'C:\Users\YourName\Documents\PersonalNotes.txt'
+    /// - 'C:\Users\YourName\Documents\SubFolder'
+    /// - 'C:\Users\YourName\Documents\SubFolder\ProjectNotes.txt'
+    /// The fetch returns all recursive children of the provided path, including grandchildren and higher generations.
+    /// Treat the output of this method accordingly and match exact paths of child items to avoid confusing
+    /// recursive children of `parentPath` with direct children.
+    /// @param parentPath path whose potential children to fetch
+    /// @param conn database connection
+    /// @return a `HashMap` of paths and their database IDs. IDs are used as values and paths as keys due to aforementioned behavior
+    /// of including higher-generation recursive children in the output; this mapping allows retrieving database IDs
+    /// of known child paths without having to iterate over or stream the `HashMap` excessively.
+    /// @throws SQLException if the SQL operation fails
+    public static HashMap<String, Integer> reverseEngineerChildrenOf(String parentPath, Connection conn) throws SQLException {
         String query = """
                 SELECT id, path
                 FROM item
@@ -175,6 +243,13 @@ public class DatabaseSelect {
         }
     }
 
+    /// Fetches all database children of the provided parent ID
+    /// @param parentId database ID of the item whose children to fetch
+    /// @param conn database connection
+    /// @return a `HashMap` of paths and their database IDs. IDs are used as values and paths as keys to allow
+    /// retrieving database IDs of specific paths as needed, without having to iterate over or stream the
+    /// `HashMap` excessively.
+    /// @throws SQLException If the SQL operation fails
     public static HashMap<String, Integer> getDescendantInfo(int parentId, Connection conn) throws  SQLException {
         String query = """
                 SELECT id, path
@@ -191,7 +266,15 @@ public class DatabaseSelect {
             return pathToId;
         }
     }
+
     // === Helper Methods === \\
+
+    /// Helper method to transform a `ResultSet` into an `ItemRow` to reduce clutter and duplicate code.\
+    /// Note that passing this method an empty result set may result in unforeseen `NullPointerException`s
+    /// or `SQLException`s.
+    /// @param result the `ResultSet` returned by an executed statement
+    /// @return the `ItemRow` obtained from `result`
+    /// @throws SQLException if any value relevant to `ItemRow`s cannot be retrieved from `result`
     private static ItemRow getItemRow(ResultSet result) throws SQLException {
         int id = result.getInt("id");
         String name = result.getString("name");
@@ -211,6 +294,13 @@ public class DatabaseSelect {
         );
     }
 
+    /// Helper method to transform a `ResultSet` into a `ScanLocation` containing the provided `ItemRow`.\
+    /// Note that passing this method an empty result set may result in unforeseen `NullPointerException`s
+    /// or `SQLException`s.
+    /// @param item the `ItemRow` that should be contained in the resulting scan location
+    /// @param result the `ResultSet` returned by an executed statement
+    /// @return the `ScanLocation` obtained from `item` and `result`
+    /// @throws SQLException if any value relevant to `ScanLocation`s cannot be retrieved from `result`
     private static ScanLocation getScanLocation(ItemRow item, ResultSet result) throws SQLException {
         int scanDepth = result.getInt("scan_depth");
         IItemInformation.UpdateMode updateMode = IItemInformation.UpdateMode.valueOf(result.getString("update_mode"));

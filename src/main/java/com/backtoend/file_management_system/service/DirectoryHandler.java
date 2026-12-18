@@ -31,7 +31,6 @@ public class DirectoryHandler implements IRequiresShutdown {
     /// How long to wait before the shutdown of an executor service is deemed
     /// failed and throw
     private final int maxShutDownTime;
-    private boolean isShuttingDown;
 
     /// Constructor. Initialize {@link #lastDir} as `System.getProperty("user.home");` and defines
     /// {@link #pool} as a new fixed thread pool with `threadCount` threads.
@@ -239,7 +238,7 @@ public class DirectoryHandler implements IRequiresShutdown {
     // === Private Helper Methods === \\
     private void shutdown() {
         this.pool.shutdown();
-        this.isShuttingDown = true;
+        this.availability = AvailabilityStatus.SHUTTING_DOWN;
     }
 
     /// Checks whether the provided path is a directory or a file

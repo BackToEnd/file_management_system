@@ -32,10 +32,13 @@ public class MainApplication extends Application {
     private static final Database db = new Database("filesystem.db", 20);
     /// `DirectoryHandler` singleton instance
     private static final DirectoryHandler dirHandler = new DirectoryHandler(2, 20);
+    /// `ScanImportService` singleton
     private static final ScanImportRewrite scanImport = new ScanImportRewrite(30, 5);
+    /// `TreeOperationScheduler` singleton
     private static final TreeOperationScheduler treeOperationScheduler = new TreeOperationScheduler(1, 5);
     /// `ModalEngine` singleton instance
     private static final ModalEngine modals = new ModalEngine();
+    /// Static instantiation of `MainController`, possibly irrelevant
     private static MainController mainController;
 
     // deprecated

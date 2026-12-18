@@ -9,12 +9,8 @@ import com.backtoend.file_management_system.model.ItemRow;
 import com.backtoend.file_management_system.model.ScanLocation;
 import com.backtoend.file_management_system.model.ScannedItem;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
 /// Database bulk insertion helper class, primarily used by
@@ -50,7 +46,7 @@ public class DatabaseBulkInsert {
         logger.info("Beginning asynchronously inserting new set");
         HashMap<String, Integer> descendants;
         try {
-            descendants = db.read(conn -> DatabaseSelect.reverseEngineerParents(parent.path(), conn)).get();
+            descendants = db.read(conn -> DatabaseSelect.reverseEngineerChildrenOf(parent.path(), conn)).get();
         } catch (InterruptedException e) {
             logger.error("Read task was interrupted:", e);
             feedback.add(FeedbackMsg.create("database.insert.bulk.descendants.interrupted"));
@@ -132,7 +128,7 @@ public class DatabaseBulkInsert {
     ) {
         HashMap<String, Integer> descendants;
        try {
-           descendants = db.read(conn -> DatabaseSelect.reverseEngineerParents(parent.path(), conn)).get();
+           descendants = db.read(conn -> DatabaseSelect.reverseEngineerChildrenOf(parent.path(), conn)).get();
        } catch (InterruptedException e) {
            feedback.add(FeedbackMsg.create("database.insert.bulk.descendants.interrupted"));
            Thread.currentThread().interrupt();
@@ -190,7 +186,7 @@ public class DatabaseBulkInsert {
         HashMap<String, Integer> potentialDescendants;
         HashMap<String, Integer> dbDescendants;
         try {
-            potentialDescendants = db.read(conn -> DatabaseSelect.reverseEngineerParents(parent.item().path(), conn)).get();
+            potentialDescendants = db.read(conn -> DatabaseSelect.reverseEngineerChildrenOf(parent.item().path(), conn)).get();
             dbDescendants = db.read(conn -> DatabaseSelect.getDescendantInfo(parent.item().id(), conn)).get();
         } catch (InterruptedException e) {
             feedback.add(FeedbackMsg.create("database.insert.bulk.descendants.interrupted"));

@@ -65,10 +65,6 @@ public class MainController {
         }
     }
 
-    public TreeOperationScheduler getTreeOperationScheduler() {
-        return this.overviewController.scheduler();
-    }
-
     /// Initialization of this controller. Creates string bindings for
     /// all main UI elements.
     @FXML
@@ -97,8 +93,7 @@ public class MainController {
         this.overviewController.updateAfterScanImport(scanLocation);
     }
 
-    // TODO: Make sure this method works with any ongoing background processes
-    /// Shut down the application
+    /// Initiates shutdown process via {@link MainApplication#shutDown()}
     @FXML
     private void onExit() {
         MainApplication.shutDown();

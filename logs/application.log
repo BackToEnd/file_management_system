@@ -1,61 +1,61 @@
-[15:42:00.325] [INFO] [file_management_system] > configure: Logger initialized
-[15:42:00.329] [INFO] [file_management_system] > configure: Log directory: logs
-[15:42:00.332] [CONFIG] [ApplicationShutdown] > initialize: [JavaFX Application Thread] Setting up shutdown process
-[15:42:00.335] [FINE] [ApplicationShutdown] > initialize: [JavaFX Application Thread] Event listeners for shutdown completion created
-[15:42:00.336] [FINE] [MainApplication] > start: [JavaFX Application Thread] Attempting to load main view FXML file
-[15:42:00.520] [INFO] [Database] > connect: [database_write_1] A connection to the database was requested before the database had been initialized
-[15:42:00.522] [INFO] [MainController] > <init>: [JavaFX Application Thread] Attempting to initialize DB
-[15:42:00.706] [INFO] [Database] > initAsync: [database_write_1] Database connection established; attempting initialization
-[15:42:00.713] [INFO] [DatabaseInitialization] > initiateDb: [database_write_1] All tables created or skipped
-[15:42:00.715] [FINE] [DatabaseInitialization] > initiateDb: [database_write_1] Attempting to apply column [item] to table [parent]
-[15:42:00.847] [INFO] [MainController] > initialize: [JavaFX Application Thread] Initiating main application interface
-[15:42:01.176] [INFO] [MainController] > handleOperationResult: [JavaFX Application Thread] Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
-[15:42:01.177] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
-[15:42:01.178] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
-[15:42:01.178] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Created all required tables
-[15:42:01.178] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
-[15:42:01.178] [FINE] [OverviewController] > enableOverview: [JavaFX Application Thread] Attempting to load base overview
-[15:42:01.203] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: [JavaFX Application Thread] Attempting to resolve direct ascendants of operation affecting item: -1
-[15:42:01.205] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: [JavaFX Application Thread] Found no directly affecting operations in queue map
-[15:42:01.205] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: [JavaFX Application Thread] Skipping candidate; this is a tree-wide operation
-[15:42:01.205] [INFO] [TreeOperationScheduler] > requestOperation: [JavaFX Application Thread] Unable to merge candidate with existing operation; queuing new operation
-[15:42:01.206] [INFO] [TreeOperationScheduler] > resolveAllDescendants: [JavaFX Application Thread] Attempting to resolve all descending operations
-[15:42:01.207] [INFO] [TreeOperationScheduler] > resolveAllDescendants: [JavaFX Application Thread] Found no descending operations; proceeding
-[15:42:01.207] [INFO] [TreeOperationScheduler] > queue: [JavaFX Application Thread] Adding candidate to queue
-[15:42:01.208] [INFO] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Finding next most-relevant tree building operation in queue
-[15:42:01.215] [FINE] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Found operation to execute
-[15:42:01.220] [INFO] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Attempted to perform next operation, but queue was empty
-[15:42:01.220] [INFO] [TreeOperationExecutor] > run: [tree_builder_1] Processing tree-wide operation
-[15:42:01.221] [FINE] [TreeOperationExecutor] > fetchBaseItems: [tree_builder_1] Fetching base items
-[15:42:01.224] [FINE] [Database] > read: [tree_builder_1] Queueing read operation
-[15:42:01.230] [FINE] [DatabaseSelect] > getBaseItems: [database_read_1] Result set obtained
-[15:42:01.243] [FINEST] [DatabaseSelect] > getBaseItems: [database_read_1] Obtained info: Item with ID [7] >> name: PeterCon | path: C:\Users\PeterCon | display name: PeterCon | file type: Folder | last modified: 1.796.216.381.971 | size on disk: 16.384 | status: ACTIVE | parent ID: null | is parent: true
-[15:42:01.247] [FINEST] [DatabaseSelect] > getBaseItems: [database_read_1] Obtained info: Item with ID [109] >> name: 7 | path: C:\Users\PeterCon\Documents\Lernfelder\7 | display name: 7 | file type: Folder | last modified: 1.796.798.588.392 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[15:42:01.251] [FINE] [TreeOperationExecutor] > fetchBaseItems: [tree_builder_1] Found 2 base items
-[15:42:01.252] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Item is newly discovered and was not previously loaded
-[15:42:01.254] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Finished processing and formatting item 7
-[15:42:01.255] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Item is newly discovered and was not previously loaded
-[15:42:01.255] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Finished processing and formatting item 109
-[15:42:01.255] [INFO] [TreeOperationExecutor] > run: [tree_builder_1] Successfully concluded operation; updating overview
-[15:42:01.256] [INFO] [OverviewController] > nukeTree: [JavaFX Application Thread] Tree NUKE initialized - killing all existing items
-[15:42:01.259] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Confirming parent of item Item with ID [7] >> name: PeterCon | path: C:\Users\PeterCon | display name: PeterCon | file type: Folder | last modified: 1.796.216.381.971 | size on disk: 16.384 | status: ACTIVE | parent ID: null | is parent: true
-[15:42:01.260] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Item has an invalid parent item; adding child to parent with ID -1
-[15:42:01.261] [FINEST] [OverviewController] > confirmParent: [JavaFX Application Thread] Parent item: NULL
-[15:42:01.264] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Confirming parent of item Item with ID [109] >> name: 7 | path: C:\Users\PeterCon\Documents\Lernfelder\7 | display name: 7 | file type: Folder | last modified: 1.796.798.588.392 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
-[15:42:01.264] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Item has an invalid parent item; adding child to parent with ID -1
-[15:42:01.264] [FINEST] [OverviewController] > confirmParent: [JavaFX Application Thread] Parent item: NULL
-[15:42:01.266] [INFO] [TreeOperationScheduler] > dropExecuted: [JavaFX Application Thread] Concluded operation with UUID 8437ae8a-6cb4-4806-b95f-e7f96ded4c21
-[15:42:03.913] [INFO] [ApplicationShutdown] > initiateShutdown: [JavaFX Application Thread] Initiating application shutdown
-[15:42:03.913] [INFO] [ScanImportRewrite] > initiateShutdown: [JavaFX Application Thread] Scan-import service shutdown requested
-[15:42:03.918] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-2] Successfully shut down class com.backtoend.file_management_system.service.ScanImportRewrite
-[15:42:03.919] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-2] Updating status of class com.backtoend.file_management_system.service.ScanImportRewrite: RUNNING (OLD) -> COMPLETE (NEW)
-[15:42:03.919] [INFO] [TreeOperationScheduler] > initiateShutdown: [JavaFX Application Thread] Tree operation scheduler shutdown requested
-[15:42:03.920] [INFO] [Database] > initiateShutdown: [shutdown-worker-5] Database service shutdown requested
-[15:42:03.920] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-6] Successfully shut down class com.backtoend.file_management_system.tree.TreeOperationScheduler
-[15:42:03.921] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-6] Updating status of class com.backtoend.file_management_system.tree.TreeOperationScheduler: RUNNING (OLD) -> COMPLETE (NEW)
-[15:42:03.922] [INFO] [DirectoryHandler] > initiateShutdown: [shutdown-worker-5] Directory handler shutdown requested
-[15:42:03.922] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-10] Successfully shut down class com.backtoend.file_management_system.database.Database
-[15:42:03.923] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-10] Updating status of class com.backtoend.file_management_system.database.Database: RUNNING (OLD) -> COMPLETE (NEW)
-[15:42:03.923] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [JavaFX Application Thread] Successfully shut down class com.backtoend.file_management_system.service.DirectoryHandler
-[15:42:03.924] [FINE] [ApplicationShutdown] > updateServiceState: [JavaFX Application Thread] Updating status of class com.backtoend.file_management_system.service.DirectoryHandler: RUNNING (OLD) -> COMPLETE (NEW)
-[15:42:03.924] [INFO] [ApplicationShutdown] > allServicesShutDown: [shutdown-worker-13] Shut down all services in 0,009 seconds. Terminating.
+[08:40:32.176] [INFO] [file_management_system] > configure: Logger initialized
+[08:40:32.182] [INFO] [file_management_system] > configure: Log directory: logs
+[08:40:32.184] [CONFIG] [ApplicationShutdown] > initialize: [JavaFX Application Thread] Setting up shutdown process
+[08:40:32.187] [FINE] [ApplicationShutdown] > initialize: [JavaFX Application Thread] Event listeners for shutdown completion created
+[08:40:32.188] [FINE] [MainApplication] > start: [JavaFX Application Thread] Attempting to load main view FXML file
+[08:40:32.429] [INFO] [Database] > connect: [database_write_1] A connection to the database was requested before the database had been initialized
+[08:40:32.431] [INFO] [MainController] > <init>: [JavaFX Application Thread] Attempting to initialize DB
+[08:40:32.620] [INFO] [Database] > initAsync: [database_write_1] Database connection established; attempting initialization
+[08:40:32.634] [INFO] [DatabaseInitialization] > initiateDb: [database_write_1] All tables created or skipped
+[08:40:32.637] [FINE] [DatabaseInitialization] > initiateDb: [database_write_1] Attempting to apply column [item] to table [parent]
+[08:40:32.866] [INFO] [MainController] > initialize: [JavaFX Application Thread] Initiating main application interface
+[08:40:33.201] [INFO] [MainController] > handleOperationResult: [JavaFX Application Thread] Received operation result from [DatabaseInitialization > initiateDb]: SUCCESS
+[08:40:33.202] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Database initialization pending - Beginning initialization
+[08:40:33.202] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Changed journey mode from default to WAL
+[08:40:33.202] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Created all required tables
+[08:40:33.202] [FINE] [MainController] > handleOperationResult: [JavaFX Application Thread] Message: [DatabaseInitialization / initiateDb] Added all missing columns and constraints
+[08:40:33.203] [FINE] [OverviewController] > enableOverview: [JavaFX Application Thread] Attempting to load base overview
+[08:40:33.230] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: [JavaFX Application Thread] Attempting to resolve direct ascendants of operation affecting item: -1
+[08:40:33.230] [INFO] [TreeOperationScheduler] > resolveDirectAscendants: [JavaFX Application Thread] Found no directly affecting operations in queue map
+[08:40:33.231] [INFO] [TreeOperationScheduler] > resolveRecursiveAscendants: [JavaFX Application Thread] Skipping candidate; this is a tree-wide operation
+[08:40:33.231] [INFO] [TreeOperationScheduler] > requestOperation: [JavaFX Application Thread] Unable to merge candidate with existing operation; queuing new operation
+[08:40:33.231] [INFO] [TreeOperationScheduler] > resolveAllDescendants: [JavaFX Application Thread] Attempting to resolve all descending operations
+[08:40:33.232] [INFO] [TreeOperationScheduler] > resolveAllDescendants: [JavaFX Application Thread] Found no descending operations; proceeding
+[08:40:33.232] [INFO] [TreeOperationScheduler] > queue: [JavaFX Application Thread] Adding candidate to queue
+[08:40:33.233] [INFO] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Finding next most-relevant tree building operation in queue
+[08:40:33.239] [FINE] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Found operation to execute
+[08:40:33.246] [INFO] [TreeOperationScheduler] > processNext: [JavaFX Application Thread] Attempted to perform next operation, but queue was empty
+[08:40:33.246] [INFO] [TreeOperationExecutor] > run: [tree_builder_1] Processing tree-wide operation
+[08:40:33.246] [FINE] [TreeOperationExecutor] > fetchBaseItems: [tree_builder_1] Fetching base items
+[08:40:33.256] [FINE] [Database] > read: [tree_builder_1] Queueing read operation
+[08:40:33.263] [FINE] [DatabaseSelect] > getBaseItems: [database_read_1] Result set obtained
+[08:40:33.277] [FINEST] [DatabaseSelect] > getBaseItems: [database_read_1] Obtained info: Item with ID [7] >> name: PeterCon | path: C:\Users\PeterCon | display name: PeterCon | file type: Folder | last modified: 1.796.216.381.971 | size on disk: 16.384 | status: ACTIVE | parent ID: null | is parent: true
+[08:40:33.286] [FINEST] [DatabaseSelect] > getBaseItems: [database_read_1] Obtained info: Item with ID [109] >> name: 7 | path: C:\Users\PeterCon\Documents\Lernfelder\7 | display name: 7 | file type: Folder | last modified: 1.796.798.588.392 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[08:40:33.290] [FINE] [TreeOperationExecutor] > fetchBaseItems: [tree_builder_1] Found 2 base items
+[08:40:33.291] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Item is newly discovered and was not previously loaded
+[08:40:33.296] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Finished processing and formatting item 7
+[08:40:33.297] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Item is newly discovered and was not previously loaded
+[08:40:33.297] [FINEST] [TreeOperationExecutor] > format: [tree_builder_1] Finished processing and formatting item 109
+[08:40:33.297] [INFO] [TreeOperationExecutor] > run: [tree_builder_1] Successfully concluded operation; updating overview
+[08:40:33.298] [INFO] [OverviewController] > nukeTree: [JavaFX Application Thread] Tree NUKE initialized - killing all existing items
+[08:40:33.301] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Confirming parent of item Item with ID [7] >> name: PeterCon | path: C:\Users\PeterCon | display name: PeterCon | file type: Folder | last modified: 1.796.216.381.971 | size on disk: 16.384 | status: ACTIVE | parent ID: null | is parent: true
+[08:40:33.301] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Item has an invalid parent item; adding child to parent with ID -1
+[08:40:33.302] [FINEST] [OverviewController] > confirmParent: [JavaFX Application Thread] Parent item: NULL
+[08:40:33.304] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Confirming parent of item Item with ID [109] >> name: 7 | path: C:\Users\PeterCon\Documents\Lernfelder\7 | display name: 7 | file type: Folder | last modified: 1.796.798.588.392 | size on disk: 4.096 | status: ACTIVE | parent ID: null | is parent: true
+[08:40:33.304] [FINE] [OverviewController] > confirmParent: [JavaFX Application Thread] Item has an invalid parent item; adding child to parent with ID -1
+[08:40:33.305] [FINEST] [OverviewController] > confirmParent: [JavaFX Application Thread] Parent item: NULL
+[08:40:33.308] [INFO] [TreeOperationScheduler] > dropExecuted: [JavaFX Application Thread] Concluded operation with UUID d4d861e2-af1d-4658-bc0a-62999a8d2c2a
+[08:40:37.537] [INFO] [ApplicationShutdown] > initiateShutdown: [JavaFX Application Thread] Initiating application shutdown
+[08:40:37.537] [INFO] [ScanImportRewrite] > initiateShutdown: [JavaFX Application Thread] Scan-import service shutdown requested
+[08:40:37.543] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-2] Successfully shut down class com.backtoend.file_management_system.service.ScanImportRewrite
+[08:40:37.544] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-2] Updating status of class com.backtoend.file_management_system.service.ScanImportRewrite: RUNNING (OLD) -> COMPLETE (NEW)
+[08:40:37.544] [INFO] [TreeOperationScheduler] > initiateShutdown: [JavaFX Application Thread] Tree operation scheduler shutdown requested
+[08:40:37.545] [INFO] [Database] > initiateShutdown: [shutdown-worker-5] Database service shutdown requested
+[08:40:37.546] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-6] Successfully shut down class com.backtoend.file_management_system.tree.TreeOperationScheduler
+[08:40:37.546] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-6] Updating status of class com.backtoend.file_management_system.tree.TreeOperationScheduler: RUNNING (OLD) -> COMPLETE (NEW)
+[08:40:37.547] [INFO] [DirectoryHandler] > initiateShutdown: [shutdown-worker-5] Directory handler shutdown requested
+[08:40:37.547] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [shutdown-worker-9] Successfully shut down class com.backtoend.file_management_system.database.Database
+[08:40:37.547] [FINE] [ApplicationShutdown] > updateServiceState: [shutdown-worker-9] Updating status of class com.backtoend.file_management_system.database.Database: RUNNING (OLD) -> COMPLETE (NEW)
+[08:40:37.548] [INFO] [ApplicationShutdown] > logAndHandleShutdown: [JavaFX Application Thread] Successfully shut down class com.backtoend.file_management_system.service.DirectoryHandler
+[08:40:37.549] [INFO] [ApplicationShutdown] > allServicesShutDown: [shutdown-worker-13] Shut down all services in 0,01 seconds. Terminating.
+[08:40:37.549] [FINE] [ApplicationShutdown] > updateServiceState: [JavaFX Application Thread] Updating status of class com.backtoend.file_management_system.service.DirectoryHandler: RUNNING (OLD) -> COMPLETE (NEW)

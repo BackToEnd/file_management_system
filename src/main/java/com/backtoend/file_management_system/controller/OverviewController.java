@@ -12,7 +12,6 @@ import com.backtoend.file_management_system.tree.TreeData;
 import com.backtoend.file_management_system.tree.TreeOperation;
 import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.I18n;
-import com.sun.source.tree.Tree;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -127,13 +126,10 @@ public class OverviewController {
         treeView.setRoot(new CustomTreeItem());
         treeView.setTableMenuButtonVisible(true);
         treeView.setSortPolicy(tree -> {
-            defaultSort(tree.getRoot(), defaultComparator);
+            applyComparator(tree.getRoot(), defaultComparator);
             return true;
         });
     }
-
-    // TODO: This defines the tree operation scheduler with a thread count of 1.
-    //  Must be made compatible with user settings.
     /// Constructor. Creates a new `OverviewController` instance, fetching the
     /// {@link Database} and {@link TreeOperationScheduler} singletons from
     /// {@link MainApplication}, and defines
@@ -350,10 +346,14 @@ public class OverviewController {
     // endregion
 
     // === Private Helper Methods === \\
-    private void defaultSort(TreeItem<ItemRow> parent, Comparator<TreeItem<ItemRow>> comparator) {
+
+    /// Applies a sorting order to the tree
+    /// @param parent parent to begin sorting at
+    /// @param comparator comparator used for sorting
+    private void applyComparator(TreeItem<ItemRow> parent, Comparator<TreeItem<ItemRow>> comparator) {
         FXCollections.sort(parent.getChildren(), comparator);
         for (TreeItem<ItemRow> child : parent.getChildren()) {
-            defaultSort(child, comparator);
+            applyComparator(child, comparator);
         }
     }
 

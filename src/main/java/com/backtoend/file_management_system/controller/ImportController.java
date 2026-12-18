@@ -161,6 +161,7 @@ public class ImportController implements IModalController {
     }
 
     // === Private Helper Methods === \\
+    /// Prepares the modal's settings screen by providing all input fields
     private void loadSettingsScreen() {
         ScanLocation settings = this.getSettings();
         VBox container = new VBox();

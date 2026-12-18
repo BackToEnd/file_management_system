@@ -7,11 +7,9 @@ import com.backtoend.file_management_system.tree.TreeOperationScheduler;
 import com.backtoend.file_management_system.util.IRequiresShutdown;
 import javafx.application.Platform;
 
-import javax.swing.plaf.basic.ComboPopup;
 import java.text.MessageFormat;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.concurrent.*;
@@ -19,19 +17,31 @@ import java.util.concurrent.*;
 /// Helper class providing various methods to handle application shutdown
 /// @author Rogue049
 public class ApplicationShutdown {
+    /// Logger instance
     private static final AppLogger logger = AppLogger.getLogger(ApplicationShutdown.class);
+    /// `Database` singleton
     private static final Database db = MainApplication.getDbInstance();
+    /// `DirectoryHandler` singleton
     private static final DirectoryHandler dir = MainApplication.getDirHandler();
+    /// `ScanImportService` singleton
     private static final ScanImportRewrite scan = MainApplication.getScanImport();
+    /// `TreeOperationScheduler` singleton
     private static final TreeOperationScheduler tree = MainApplication.getTreeOperationScheduler();
+    /// Shutdown executer through which blocking operations are executed during application shutdown
     private static final ExecutorService shutdownExecutor = Executors.newThreadPerTaskExecutor(
             Thread.ofVirtual().name("shutdown-worker-", 1).factory()
     );
+    /// Tracks at which point the application shutdown was initiated; mostly relevant for profiling
     private static Instant shutdownInitiatedAt = null;
+    /// Maps `IRequiresShutdown` services to their states. Should NEVER be mutated via
+    /// `serviceStates.put()`, always use {@link #updateServiceState(IRequiresShutdown, ShutdownState)}
     private static final HashMap<IRequiresShutdown, ShutdownState> serviceStates = new HashMap<>();
 
+    /// This class should not be instantiated
     private ApplicationShutdown() { }
 
+    /// Enum tracking all possible shutdown states a service can have
+    /// @author Rogue049
     enum ShutdownState {
         RUNNING,        /// Service is still running, no shutdown was initiated
         TIMED_WAITING,  /// Service is being shut down, initial waiting grace period started
@@ -43,6 +53,8 @@ public class ApplicationShutdown {
         COMPLETE        /// Service was successfully shut down
     }
 
+    /// Prepares this class to handle application shutdown by registering all relevant listeners
+    /// for {@link CompletableFuture} completions. This method does not initiate application shutdown.
     public static void initialize() {
         logger.config("Setting up shutdown process");
         db.getShutdownFuture().whenComplete((result, exception) -> logAndHandleShutdown(db));
@@ -63,6 +75,8 @@ public class ApplicationShutdown {
         ).whenComplete((result, exception) -> allServicesShutDown(exception));
     }
 
+    /// Attempts to shut down all services requiring shutdown, terminating this application if
+    /// all services shut down successfully
     public static void initiateShutdown() {
         logger.info("Initiating application shutdown");
         shutdownInitiatedAt = Instant.now();
@@ -85,6 +99,11 @@ public class ApplicationShutdown {
     // === Private Helper Methods === \\
     // region
 
+    /// Attempts to shut down {@link ScanImportRewrite} by first putting it into shutdown mode, then
+    /// awaiting its termination for the duration of its shutdown timeout. If it has not terminated by
+    /// then, the user may choose to wait longer or force a shut-down. If `ScanImportService` shuts down
+    /// or a shutdown is forced, all dependencies are shut down.
+    /// @return a `CompletableFuture` containing the final shutdown state of `ScanImportService`
     private static CompletableFuture<ShutdownState> attemptScanImportShutdown() {
         scan.initiateShutdown();
         scan.unlimitedAwaitTermination(shutdownExecutor);
@@ -177,6 +196,11 @@ public class ApplicationShutdown {
                 });
     }
 
+    /// Gives the user the option to either continue waiting for {@link ScanImportRewrite} to shut
+    /// down, or force a shutdown immediately
+    /// @return `true` if the user demands a forced shutdown, `false` if the user wants to wait
+    /// @throws InterruptedException if the calling thread was interrupted while awaiting
+    /// user input
     private static boolean userRequestsForcedShutdown() throws InterruptedException {
         logger.info(
                 "This message will eventually be replaced with a modal interface." +
@@ -185,6 +209,11 @@ public class ApplicationShutdown {
         return true;
     }
 
+    /// Attempts to shut down {@link Database} and {@link DirectoryHandler} by calling {@link #shutdownMinorService(IRequiresShutdown)}
+    /// on both of them.
+    /// @return a `CompletableFuture` containing NOT the final shutdown states of `DirectoryHandler` and/or `Database`,
+    /// but {@link ScanImportRewrite}. Failures to shut down `Database` and/or `DirectoryHandler` are handled
+    /// either via {@link #shutdownMinorService(IRequiresShutdown)} or {@link #allServicesShutDown(Throwable)}
     private static CompletableFuture<ShutdownState> shutdownScanImportDependencies() {
         CompletableFuture<ShutdownState> dbShutdown = shutdownMinorService(db);
         CompletableFuture<ShutdownState> dirShutdown = shutdownMinorService(dir);
@@ -198,6 +227,11 @@ public class ApplicationShutdown {
                 });
     }
 
+    /// Attempts to shut down the provided minor service by first putting it into shutdown mode, then
+    /// awaiting its termination for the duration of its shutdown timeout. If it has not terminated by
+    /// then, termination is forced.
+    /// @param instance any service that requires to be shut down
+    /// @return a `CompletableFuture` containing the final shutdown state of the provided service
     private static CompletableFuture<ShutdownState> shutdownMinorService(IRequiresShutdown instance) {
         instance.initiateShutdown();
         instance.unlimitedAwaitTermination(shutdownExecutor);
@@ -329,6 +363,11 @@ public class ApplicationShutdown {
         return exception;
     }
 
+    /// This method is automatically called as soon as all services have shut down. If they have done
+    /// so exceptionally, the exception will be logged and an error displayed to the user (not yet implemented),
+    /// otherwise the application is terminated via {@link Platform#exit()}.
+    /// @param exception an exception obtained by the {@link CompletableFuture} representing the completion
+    ///                  of all shutdown processes if any of them completes exceptionally. This should never happen.
     private static void allServicesShutDown(Throwable exception) {
         if (exception != null) {
             logger.error(MessageFormat.format(
@@ -341,6 +380,10 @@ public class ApplicationShutdown {
                     exception
             );
         } else {
+            shutdownExecutor.shutdown();
+            if (!shutdownExecutor.isTerminated()) {
+                logger.warning("Shutdown executor failed to be shut down.");
+            }
             if (shutdownInitiatedAt == null) {
                 logger.info("Successfully shut down all services. Terminating.");
             }

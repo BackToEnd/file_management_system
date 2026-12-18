@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /// Thread-safe cancellation tracker class. This allows communicating
 /// task cancellation to other systems
+/// @author Rogue049
 public class CancellationToken {
     private final AtomicBoolean canceled = new AtomicBoolean(false);
 

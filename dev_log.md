@@ -5,6 +5,8 @@
 ## Overview
 Improving the scan-import workflow to allow multiple active scans running concurrently, also doing some general bug fixes along the way.
 ## Changes
+### 2026-12-17
+- Finalized the shutdown process
 ### 2026-12-14
 - Discovered problems about `OverviewController`'s `TreeTableView`:
 	- The tree does not properly update when scanning the parent directory of a known, rendered item until the newly scanned parent directory is expanded

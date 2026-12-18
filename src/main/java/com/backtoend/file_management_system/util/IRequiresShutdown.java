@@ -46,10 +46,18 @@ public interface IRequiresShutdown {
     /// Tells this class to shut down its executors or ongoing processes.
     void initiateShutdown();
 
+    /// Awaits the termination of all executors. This method is blocking and should not
+    /// be called on the FX thread
+    /// @return `true` if all services have shut down within their shutdown time, otherwise `false`
+    /// @throws InterruptedException if the calling thread is interrupted while in timed waiting
     boolean timedAwaitTermination() throws InterruptedException;
 
+    /// Awaits the termination of all executors for a near-infinite duration
+    /// @param executeOn an executor to wait on. Should not use any relevant executor.
     void unlimitedAwaitTermination(ExecutorService executeOn);
 
+    /// Gets the current availability of this service
+    /// @return availability status
     AvailabilityStatus getAvailability();
 
     /// Tells this class to terminate all processes immediately.
@@ -57,8 +65,13 @@ public interface IRequiresShutdown {
     /// this method, a warning should be printed in the logs.
     void forceShutdown();
 
+    /// Gets the defined number of seconds this service may wait
+    /// for its executors terminating before throwing
+    /// @return maximum shutdown waiting time
     int getShutdownTimeout();
 
+    /// Checks whether this service is terminated
+    /// @return `true` if all executors have terminated, otherwise `false`
     boolean isTerminated();
 
     // endregion
@@ -77,6 +90,13 @@ public interface IRequiresShutdown {
         });
     }
 
+    /// Default implementation.\
+    /// Gets the maximum shutdown of this service via {@link #getShutdownTimeout()} and
+    /// waits for that amount of time for `executor` to shut down.\
+    /// Note that `executor` is the executor whose termination is being awaited, NOT the executor
+    /// executing the waiting. This method should not be called from the FX thread.
+    /// @param executor executor to shut down
+    /// @throws InterruptedException if the calling thread is interrupted while waiting
     default void awaitExecutorTermination(ExecutorService executor) throws InterruptedException {
         executor.awaitTermination(Long.MAX_VALUE, TimeUnit.SECONDS);
     }
